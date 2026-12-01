@@ -1,5 +1,7 @@
+<script setup lang="ts">
+import WorkspaceManager from '@/components/workspace/WorkspaceManager.vue'
+</script>
+
 <template>
-  <div>
-    <h1>Welcome to the homepage</h1>
-  </div>
+  <WorkspaceManager />
 </template>

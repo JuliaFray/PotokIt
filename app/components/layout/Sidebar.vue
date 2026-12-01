@@ -1,5 +1,8 @@
 <script lang="ts" setup>
 import Menu from './Menu.vue';
+import { logout } from '~/composables/auth/useAuth.ts';
+
+const router = useRouter();
 </script>
 
 <template>
@@ -10,7 +13,9 @@ import Menu from './Menu.vue';
 
     <Menu />
 
-    <UiButton class="absolute bottom-4 w-100 m-auto transition-colors hover:text-primary"
+    <UiButton
+      class="absolute bottom-4 w-100 m-auto transition-colors hover:text-primary"
+      @click="() => logout(router)"
       >Logout
       <Icon name="line-md:logout" size="20" />
     </UiButton>

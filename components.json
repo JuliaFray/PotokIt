@@ -17,7 +17,7 @@
     "components": "@/components",
     "utils": "@/utils",
     "ui": "@/components/ui",
-    "lib": "@/lib",
+    "config": "@/config",
     "composables": "@/composables"
   },
   "registries": {}

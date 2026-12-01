@@ -18,6 +18,8 @@ export default defineNuxtConfig({
       },
     ],
     '@nuxt/icon',
+    'nuxt-appwrite',
+    '@pinia/nuxt',
   ],
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },

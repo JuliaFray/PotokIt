@@ -1,17 +1,26 @@
 <script lang="ts" setup>
-console.log("loaded");
+import { getAccount } from '~/composables/auth/useAuth.ts';
+
+const isLoadingStore = useLoadingStore();
+const authStore = useAuthStore();
+const router = useRouter();
+
+onMounted(async () => {
+  await getAccount(router);
+});
 </script>
 
 <template>
-  <section class="grid" style="min-height: 100vh">
-    <LayoutSidebar />
-    <div>
-      <slot></slot>
+  <LayoutLoader v-if="isLoadingStore.isLoading" />
+  <main v-else :class="{ grid: authStore.isAuth }">
+    <LayoutSidebar v-if="authStore.isAuth" />
+    <div class="min-w-0">
+      <slot />
     </div>
-  </section>
+  </main>
 </template>
 
-<style lang="css" scoped>
+<style scoped>
 .grid {
   display: grid;
   grid-template-columns: 1fr 6fr;
