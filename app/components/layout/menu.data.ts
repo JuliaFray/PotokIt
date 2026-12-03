@@ -6,7 +6,7 @@ export interface IMenuItem {
 
 export const MENU_DATA: IMenuItem[] = [
   {
-    name: 'Home',
+    name: 'Главная',
     url: '/',
     icon: 'radix-icons:dashboard',
   },

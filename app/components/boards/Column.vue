@@ -9,10 +9,12 @@ const emit = defineEmits<{
   deleteCard: [cardId: string, columnId: string];
 }>();
 
-const draggedCardId = ref<string | null>(null);
+const draggedCardId = ref<Nullable<string>>(null);
 
 function onDrop() {
-  if (!draggedCardId.value) return;
+  if (!draggedCardId.value) {
+    return;
+  }
   emit('moveCard', draggedCardId.value, props.column.id);
   draggedCardId.value = null;
 }
@@ -21,7 +23,9 @@ function onDrop() {
 <template>
   <section
     class="flex w-[300px] shrink-0 flex-col self-start rounded-xl border border-border bg-secondary/40"
+    @dragenter.prevent
     @dragover.prevent
+    @dragleave.prevent
     @drop.prevent="onDrop"
   >
     <header class="flex items-center justify-between px-3 py-3">
@@ -46,10 +50,10 @@ function onDrop() {
     <div class="flex min-h-16 flex-col gap-2 px-2 pb-2">
       <article
         v-for="card in column.cards"
-        :key="card.id"
+        :key="card.$id"
         draggable="true"
         class="group cursor-grab rounded-lg border border-border bg-card p-3 shadow-sm transition hover:border-primary/50 hover:shadow-md active:cursor-grabbing"
-        @dragstart="draggedCardId = card.id"
+        @dragstart="draggedCardId = card.$id || 'test'"
         @dragend="draggedCardId = null"
         @click="emit('editCard', card)"
       >
@@ -59,7 +63,7 @@ function onDrop() {
             type="button"
             class="shrink-0 rounded p-1 text-muted-foreground opacity-0 transition hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 focus:opacity-100"
             :aria-label="`Удалить карточку ${card.title}`"
-            @click.stop="emit('deleteCard', card.id, column.id)"
+            @click.stop="emit('deleteCard', card.$id, column.id)"
           >
             <Icon name="lucide:trash-2" size="14" />
           </button>

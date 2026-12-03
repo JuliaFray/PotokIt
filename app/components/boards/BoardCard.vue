@@ -1,5 +1,11 @@
 <script lang="ts" setup>
 import type { Board } from '~/types/workspace.types.ts';
+import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
+import locale_ru from 'dayjs/locale/ru';
+
+dayjs.locale(locale_ru);
+dayjs.extend(relativeTime);
 
 const props = defineProps<{
   board: Board;
@@ -56,7 +62,7 @@ const boardUrl = computed(
           <Icon name="lucide:check-square" size="15" aria-hidden="true" />
           {{ board.cardsCount }} карточек
         </span>
-        <span>{{ board.$updatedAt }}</span>
+        <span>{{ dayjs(board.$updatedAt).fromNow() }}</span>
       </div>
     </div>
   </NuxtLink>

@@ -76,10 +76,8 @@ const removeWorkspace = async (workspace: Workspace) => {
         </UiButton>
       </header>
 
-      <div v-if="!workspaces">Loading...</div>
-
       <section
-        v-else
+        v-if="workspaces"
         class="mb-5 flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between"
       >
         <h2 class="text-sm font-semibold text-muted-foreground">
@@ -102,18 +100,10 @@ const removeWorkspace = async (workspace: Workspace) => {
         </label>
       </section>
 
-      <div v-if="!hydrated" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Загрузка">
-        <div
-          v-for="item in 3"
-          :key="item"
-          class="h-44 animate-pulse rounded-xl border border-border bg-card/60"
-        />
-      </div>
-
-      <div v-if="!filteredWorkspaces">Loading...</div>
+      <LayoutLoader v-if="!hydrated" />
 
       <section
-        v-else-if="filteredWorkspaces.length"
+        v-if="filteredWorkspaces && filteredWorkspaces.length"
         class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
         aria-label="Список рабочих пространств"
       >
@@ -176,6 +166,7 @@ const removeWorkspace = async (workspace: Workspace) => {
         <p class="mt-1 text-sm text-muted-foreground">
           Измените поисковый запрос и попробуйте снова.
         </p>
+        <UiButton class="mt-5" variant="outline" @click="search = ''">Сбросить поиск</UiButton>
       </section>
 
       <section

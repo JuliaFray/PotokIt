@@ -5,6 +5,7 @@ import { useBoardCard } from '~/composables/card/useBoardCard.ts';
 import { useWorkspaces } from '~/composables/workspace/useWorkspaces.ts';
 import type { BoardCard } from '~/types/board.types.ts';
 import Column from './Column.vue';
+const route = useRoute();
 
 const props = defineProps<{ boardSlug: string }>();
 const workspaceSlug = computed(() => String(route.params.workspaceSlug));
@@ -18,7 +19,6 @@ const boardRef = computed(() => boards.value.find((board) => board.slug === boar
 const boardIdRef = toRef(boardRef.value?.$id ?? '');
 
 const { columns, moveCard, addCard, deleteCard, renameBoard } = useBoardCard(boardIdRef);
-const route = useRoute();
 
 const search = ref('');
 const isCreatingCard = ref(false);
@@ -123,7 +123,7 @@ function saveBoardTitle() {
                 type="button"
                 class="flex max-w-full items-center gap-2 text-left text-xl font-bold tracking-tight hover:text-primary sm:text-2xl"
                 @click="
-                  boardTitle = `Доска ${boardRef?.name}`;
+                  boardTitle = `${boardRef?.name}`;
                   isRenamingBoard = true;
                 "
               >

@@ -19,6 +19,7 @@ export const useWorkspaces = () => {
       DB.listDocuments(DB_ID, COLLECTION_WORKSPACE_ID, [
         Query.equal('userOwner', authStore.user.$id),
       ]),
+    enabled: !!authStore.user.$id,
     select: (data) => (data.documents ?? []) as unknown as Workspace[],
   });
 

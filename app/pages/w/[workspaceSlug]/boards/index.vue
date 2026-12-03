@@ -12,9 +12,10 @@ const route = useRoute();
 const workspaceSlug = computed(() => String(route.params.workspaceSlug));
 const search = ref('');
 const { workspaces } = useWorkspaces();
-const workspaceIdRef = computed(
-  () => workspaces.value.find((workspace) => workspace.slug === workspaceSlug.value)?.$id ?? '',
+const workspaceRef = computed(() =>
+  workspaces.value.find((workspace) => workspace.slug === workspaceSlug.value),
 );
+const workspaceIdRef = toRef(workspaceRef.value?.$id ?? '');
 const { boards, createBoard } = useBoard(workspaceIdRef);
 const isCreateDialogOpen = ref(false);
 
@@ -45,7 +46,7 @@ const saveBoard = async (input: CreateBoardInput) => {
       <header class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p class="mb-2 text-sm font-medium text-primary">
-            Рабочее пространство · {{ workspaceSlug }}
+            Рабочее пространство · {{ workspaceRef?.name }}
           </p>
           <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Доски</h1>
           <p class="mt-2 text-muted-foreground">
@@ -58,9 +59,11 @@ const saveBoard = async (input: CreateBoardInput) => {
         </UiButton>
       </header>
 
-      <div v-if="!boards">Loading...</div>
-
-      <section v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Список досок">
+      <section
+        v-if="boards"
+        class="mb-5 flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between"
+        aria-label="Список досок"
+      >
         <h2 class="text-sm font-semibold text-muted-foreground">
           Мои доски <span class="ml-1">{{ boards.length }}</span>
         </h2>
@@ -81,10 +84,8 @@ const saveBoard = async (input: CreateBoardInput) => {
         </label>
       </section>
 
-      <div v-if="!filteredBoards">Loading...</div>
-
       <section
-        v-else-if="filteredBoards.length"
+        v-if="filteredBoards && filteredBoards.length"
         class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
         aria-label="Список досок"
       >
@@ -106,8 +107,10 @@ const saveBoard = async (input: CreateBoardInput) => {
         >
           <Icon name="lucide:search-x" size="22" aria-hidden="true" />
         </div>
-        <h2 class="text-lg font-semibold">Доски не найдены</h2>
-        <p class="mt-1 text-sm text-muted-foreground">Попробуйте изменить поисковый запрос.</p>
+        <h2 class="text-lg font-semibold">Ничего не найдено</h2>
+        <p class="mt-1 text-sm text-muted-foreground">
+          Измените поисковый запрос и попробуйте снова.
+        </p>
         <UiButton class="mt-5" variant="outline" @click="search = ''">Сбросить поиск</UiButton>
       </section>
 

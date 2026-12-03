@@ -2,7 +2,7 @@ export const createSlug = (name: string, objNames: string[], prefix: string) => 
   const base =
     name
       .trim()
-      .toLocaleLowerCase('ru')
+      .toLocaleLowerCase('en')
       .normalize('NFKC')
       .replace(/[^\p{L}\p{N}]+/gu, '-')
       .replace(/^-|-$/g, '') || prefix;

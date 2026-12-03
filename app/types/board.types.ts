@@ -12,7 +12,7 @@ export interface BoardColumn {
 }
 
 export interface BoardCard {
-  id: string;
+  $id: string;
   title: string;
   description?: string;
   position: number;
