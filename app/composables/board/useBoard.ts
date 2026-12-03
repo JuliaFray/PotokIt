@@ -24,7 +24,7 @@ export const useBoard = (workspaceId: MaybeRefOrGetter<string>) => {
   const currentWorkspace = computed(() =>
     workspaces.value.find((item) => item.$id === currentWorkspaceId()),
   );
-  const role = computed(() => effectiveWorkspaceRole(currentWorkspace.value, authStore.user.$id));
+  const role = computed(() => effectiveWorkspaceRole(currentWorkspace.value, authStore.user.email));
   const assertPermission = (allowed: WorkspaceRole[]) => {
     if (!role.value || !allowed.includes(role.value))
       throw new Error('Недостаточно прав для этого действия.');
