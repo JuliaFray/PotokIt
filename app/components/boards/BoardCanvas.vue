@@ -48,37 +48,39 @@ const boardCardCount = computed(() =>
   columns.value.reduce((sum, column) => sum + column.cards.length, 0),
 );
 
-function openNewCard(columnId = columns.value[0]?.id ?? '') {
+const openNewCard = (columnId = columns.value[0]?.id ?? '') => {
   editingCard.value = null;
   cardDialogColumnId.value = columnId;
   isCardDialogOpen.value = true;
-}
+};
 
-function openCardEditor(card: BoardCard) {
+const openCardEditor = (card: BoardCard) => {
   editingCard.value = card;
   cardDialogColumnId.value = '';
   isCardDialogOpen.value = true;
-}
+};
 
-function closeCardDialog() {
+const closeCardDialog = () => {
   isCardDialogOpen.value = false;
   editingCard.value = null;
-}
+};
 
-async function saveCard(input: BoardCardInput, columnId: string, cardId?: string) {
+const saveCard = async (input: BoardCardInput, columnId: string, cardId?: string) => {
   if (cardId) {
     await updateCard(cardId, input);
   } else {
     await addCard(columnId, input);
   }
   closeCardDialog();
-}
+};
 
-function saveBoardTitle() {
+const saveBoardTitle = () => {
   const nextTitle = boardTitle.value.trim();
-  if (nextTitle) void renameBoard(nextTitle);
+  if (nextTitle) {
+    renameBoard(nextTitle);
+  }
   isRenamingBoard.value = false;
-}
+};
 </script>
 
 <template>

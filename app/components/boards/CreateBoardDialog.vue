@@ -33,11 +33,11 @@ watch(
   },
 );
 
-function close() {
+const close = () => {
   emit('close');
-}
+};
 
-function submit() {
+const submit = () => {
   const trimmedName = name.value.trim();
   if (!trimmedName) {
     return;
@@ -48,7 +48,7 @@ function submit() {
     description: description.value.trim(),
     color: color.value,
   });
-}
+};
 </script>
 
 <template>

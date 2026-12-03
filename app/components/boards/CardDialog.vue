@@ -38,7 +38,7 @@ watch(
   { immediate: true },
 );
 
-function splitList(value: string) {
+const splitList = (value: string) => {
   return [
     ...new Set(
       value
@@ -47,12 +47,12 @@ function splitList(value: string) {
         .filter(Boolean),
     ),
   ];
-}
+};
 
 const members = computed(() => splitList(membersText.value));
 const tags = computed(() => splitList(tagsText.value));
 
-function formatDate(value?: string) {
+const formatDate = (value?: string) => {
   if (!value) {
     return props.card ? '—' : 'Появится после сохранения';
   }
@@ -64,9 +64,9 @@ function formatDate(value?: string) {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(date);
-}
+};
 
-function addComment() {
+const addComment = () => {
   const body = commentDraft.value.trim();
   if (!body) {
     return;
@@ -79,9 +79,9 @@ function addComment() {
     $createdAt: new Date().toISOString(),
   });
   commentDraft.value = '';
-}
+};
 
-function submit() {
+const submit = () => {
   const cleanTitle = title.value.trim();
   if (!cleanTitle) {
     return;
@@ -99,7 +99,7 @@ function submit() {
     props.columnId,
     props.card?.$id,
   );
-}
+};
 </script>
 
 <template>

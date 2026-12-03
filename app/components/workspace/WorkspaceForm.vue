@@ -22,7 +22,7 @@ watch(
   },
 );
 
-function submit() {
+const submit = () => {
   const value = name.value.trim();
   if (!value) {
     error.value = 'Введите название рабочего пространства.';
@@ -30,7 +30,7 @@ function submit() {
   }
 
   emit('save', value);
-}
+};
 </script>
 
 <template>
