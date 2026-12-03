@@ -24,7 +24,9 @@ const commentDraft = ref('');
 watch(
   () => [props.open, props.card?.$id] as const,
   ([open]) => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
 
     title.value = props.card?.title ?? '';
     description.value = props.card?.description ?? '';
@@ -37,16 +39,27 @@ watch(
 );
 
 function splitList(value: string) {
-  return [...new Set(value.split(',').map((item) => item.trim()).filter(Boolean))];
+  return [
+    ...new Set(
+      value
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean),
+    ),
+  ];
 }
 
 const members = computed(() => splitList(membersText.value));
 const tags = computed(() => splitList(tagsText.value));
 
 function formatDate(value?: string) {
-  if (!value) return props.card ? '—' : 'Появится после сохранения';
+  if (!value) {
+    return props.card ? '—' : 'Появится после сохранения';
+  }
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) {
+    return '—';
+  }
   return new Intl.DateTimeFormat('ru-RU', {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -55,20 +68,24 @@ function formatDate(value?: string) {
 
 function addComment() {
   const body = commentDraft.value.trim();
-  if (!body) return;
+  if (!body) {
+    return;
+  }
 
   comments.value.push({
-    id: globalThis.crypto?.randomUUID?.() ?? `comment-${Date.now()}`,
+    $id: globalThis.crypto?.randomUUID?.() ?? `comment-${Date.now()}`,
     author: authStore.user.name || authStore.user.email || 'Пользователь',
     body,
-    createdAt: new Date().toISOString(),
+    $createdAt: new Date().toISOString(),
   });
   commentDraft.value = '';
 }
 
 function submit() {
   const cleanTitle = title.value.trim();
-  if (!cleanTitle) return;
+  if (!cleanTitle) {
+    return;
+  }
 
   emit(
     'submit',
@@ -130,7 +147,9 @@ function submit() {
         placeholder="Добавьте описание..."
       />
 
-      <div class="mb-5 grid gap-3 rounded-lg border border-border bg-background/50 p-3 text-sm sm:grid-cols-2">
+      <div
+        class="mb-5 grid gap-3 rounded-lg border border-border bg-background/50 p-3 text-sm sm:grid-cols-2"
+      >
         <div>
           <p class="text-xs text-muted-foreground">Создана</p>
           <p class="mt-1">{{ formatDate(card?.$createdAt) }}</p>
@@ -155,7 +174,8 @@ function submit() {
             v-for="member in members"
             :key="member"
             class="rounded-full bg-primary/15 px-2.5 py-1 text-xs text-primary"
-          >{{ member }}</span>
+            >{{ member }}</span
+          >
         </div>
       </section>
 
@@ -173,7 +193,8 @@ function submit() {
             v-for="tag in tags"
             :key="tag"
             class="rounded-md border border-border bg-secondary px-2.5 py-1 text-xs"
-          >{{ tag }}</span>
+            >{{ tag }}</span
+          >
         </div>
       </section>
 
@@ -186,13 +207,13 @@ function submit() {
         <div v-if="comments.length" class="mb-3 max-h-40 space-y-3 overflow-y-auto">
           <article
             v-for="comment in comments"
-            :key="comment.id"
+            :key="comment.$id"
             class="rounded-lg border border-border bg-background p-3"
           >
             <div class="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="font-medium">{{ comment.author }}</span>
-              <time class="text-muted-foreground" :datetime="comment.createdAt">
-                {{ formatDate(comment.createdAt) }}
+              <time class="text-muted-foreground" :datetime="comment.$createdAt">
+                {{ formatDate(comment.$createdAt) }}
               </time>
             </div>
             <p class="whitespace-pre-wrap text-sm">{{ comment.body }}</p>

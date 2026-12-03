@@ -19,7 +19,8 @@ const { boards } = useBoard(workspaceIdRef);
 const boardRef = computed(() => boards.value.find((board) => board.slug === boardSlugRef.value));
 const boardIdRef = computed(() => boardRef.value?.$id ?? '');
 
-const { columns, moveCard, addCard, updateCard, deleteCard, renameBoard } = useBoardCard(boardIdRef);
+const { columns, moveCard, addCard, updateCard, deleteCard, renameBoard } =
+  useBoardCard(boardIdRef);
 
 const search = ref('');
 const isCardDialogOpen = ref(false);
@@ -30,7 +31,9 @@ const isRenamingBoard = ref(false);
 
 const filteredColumns = computed(() => {
   const query = search.value.trim().toLocaleLowerCase('ru');
-  if (!query) return columns.value;
+  if (!query) {
+    return columns.value;
+  }
   return columns.value.map((column) => ({
     ...column,
     cards: column.cards.filter((card) =>
@@ -82,15 +85,22 @@ function saveBoardTitle() {
   <main class="flex min-h-screen min-w-0 flex-col">
     <header class="border-b border-border bg-background/90 px-5 py-5 backdrop-blur sm:px-8">
       <div class="mx-auto max-w-[1600px]">
-        <nav class="mb-5 flex items-center gap-2 text-sm text-muted-foreground" aria-label="Навигация">
-          <NuxtLink :to="`/w/${workspaceSlug}/boards`" class="hover:text-foreground">Доски</NuxtLink>
+        <nav
+          class="mb-5 flex items-center gap-2 text-sm text-muted-foreground"
+          aria-label="Навигация"
+        >
+          <NuxtLink :to="`/w/${workspaceSlug}/boards`" class="hover:text-foreground"
+            >Доски</NuxtLink
+          >
           <Icon name="lucide:chevron-right" size="15" aria-hidden="true" />
           <span class="text-foreground">{{ boardRef?.name }}</span>
         </nav>
 
         <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div class="flex min-w-0 items-center gap-3">
-            <div class="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary">
+            <div
+              class="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary"
+            >
               <Icon name="lucide:layout-dashboard" size="22" aria-hidden="true" />
             </div>
             <div class="min-w-0">
@@ -107,7 +117,10 @@ function saveBoardTitle() {
                 v-else
                 type="button"
                 class="flex max-w-full items-center gap-2 text-left text-xl font-bold tracking-tight hover:text-primary sm:text-2xl"
-                @click="boardTitle = `${boardRef?.name}`; isRenamingBoard = true"
+                @click="
+                  boardTitle = `${boardRef?.name}`;
+                  isRenamingBoard = true;
+                "
               >
                 <span class="truncate">{{ `Доска ${boardRef?.name}` }}</span>
                 <Icon name="lucide:pencil" size="15" class="shrink-0 text-muted-foreground" />
@@ -119,8 +132,17 @@ function saveBoardTitle() {
           <div class="flex flex-wrap items-center gap-2">
             <label class="relative w-full sm:w-56">
               <span class="sr-only">Поиск карточек</span>
-              <Icon name="lucide:search" size="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <input v-model="search" type="search" placeholder="Найти карточку..." class="h-9 w-full rounded-md border border-input bg-card pl-9 pr-3 text-sm outline-none focus:border-primary" />
+              <Icon
+                name="lucide:search"
+                size="16"
+                class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              />
+              <input
+                v-model="search"
+                type="search"
+                placeholder="Найти карточку..."
+                class="h-9 w-full rounded-md border border-input bg-card pl-9 pr-3 text-sm outline-none focus:border-primary"
+              />
             </label>
             <UiButton variant="outline" class="gap-2" @click="openNewCard()">
               <Icon name="lucide:plus" size="16" /> Добавить карточку
@@ -144,7 +166,11 @@ function saveBoardTitle() {
           @edit-card="openCardEditor"
           @delete-card="deleteCard"
         />
-        <button type="button" class="flex h-12 w-[300px] shrink-0 items-center justify-center gap-2 rounded-xl border border-dashed border-border text-sm text-muted-foreground transition hover:border-primary hover:bg-primary/5 hover:text-primary" @click="$emit('add-column')">
+        <button
+          type="button"
+          class="flex h-12 w-[300px] shrink-0 items-center justify-center gap-2 rounded-xl border border-dashed border-border text-sm text-muted-foreground transition hover:border-primary hover:bg-primary/5 hover:text-primary"
+          @click="$emit('add-column')"
+        >
           <Icon name="lucide:plus" size="17" /> Добавить колонку
         </button>
       </div>

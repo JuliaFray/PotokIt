@@ -12,8 +12,12 @@ type StoredCard = Omit<BoardCard, 'members' | 'tags' | 'comments'> & {
 };
 
 function parseStoredArray<T>(value: unknown): T[] {
-  if (Array.isArray(value)) return value as T[];
-  if (typeof value !== 'string' || !value) return [];
+  if (Array.isArray(value)) {
+    return value as T[];
+  }
+  if (typeof value !== 'string' || !value) {
+    return [];
+  }
 
   try {
     const parsed: unknown = JSON.parse(value);
@@ -56,11 +60,14 @@ export function useBoardCard(boardId: Ref<string>) {
   const cardQuery = useQuery({
     queryKey: cardQueryKey,
     queryFn: () => {
-      if (!boardId.value) throw new Error('Доска не выбрана.');
+      if (!boardId.value) {
+        throw new Error('Доска не выбрана.');
+      }
       return DB.listDocuments(DB_ID, COLLECTION_CARD_ID, [Query.equal('board', boardId.value)]);
     },
     enabled: computed(() => Boolean(boardId.value)),
-    select: (data) => (data.documents ?? []).map((document) => normalizeCard(document as unknown as StoredCard)),
+    select: (data) =>
+      (data.documents ?? []).map((document) => normalizeCard(document as unknown as StoredCard)),
   });
 
   const refreshCards = () => queryClient.invalidateQueries({ queryKey: cardQueryKey.value });
@@ -99,7 +106,9 @@ export function useBoardCard(boardId: Ref<string>) {
   watch(
     cardQuery.data,
     (items) => {
-      if (!items) return;
+      if (!items) {
+        return;
+      }
       columns.value = columns.value.map((column) => ({
         ...column,
         cards: items.filter((card) => card.position === column.position),
@@ -108,42 +117,54 @@ export function useBoardCard(boardId: Ref<string>) {
     { immediate: true },
   );
 
-  async function moveCard(cardId: string, targetColumnId: string) {
+  const moveCard = async (cardId: string, targetColumnId: string) => {
     const target = columns.value.find((column) => column.id === targetColumnId);
-    const card = columns.value.flatMap((column) => column.cards).find((item) => item.$id === cardId);
-    if (!target || !card || !cardId || card.position === target.position) return;
+    const card = columns.value
+      .flatMap((column) => column.cards)
+      .find((item) => item.$id === cardId);
+    if (!target || !card || !cardId || card.position === target.position) {
+      return;
+    }
     await moveCardMutation.mutateAsync({ cardId, position: target.position });
-  }
+  };
 
-  async function addCard(columnId: string, input: BoardCardInput) {
+  const addCard = async (columnId: string, input: BoardCardInput) => {
     const column = columns.value.find((item) => item.id === columnId);
     const title = input.title.trim();
-    if (!column || !title || !boardId.value) return;
+    if (!column || !title || !boardId.value) {
+      return;
+    }
 
     await createCardMutation.mutateAsync({
       position: column.position,
       card: { ...input, title },
     });
-  }
+  };
 
-  async function updateCard(cardId: string, input: BoardCardInput) {
+  const updateCard = async (cardId: string, input: BoardCardInput) => {
     const title = input.title.trim();
-    if (!cardId || !title) return;
+    if (!cardId || !title) {
+      return;
+    }
     await updateCardMutation.mutateAsync({ cardId, card: { ...input, title } });
-  }
+  };
 
-  async function deleteCard(cardId: string, columnId: string) {
+  const deleteCard = async (cardId: string, columnId: string) => {
     const column = columns.value.find((item) => item.id === columnId);
-    if (!column?.cards.some((card) => card.$id === cardId) || !cardId) return;
+    if (!column?.cards.some((card) => card.$id === cardId) || !cardId) {
+      return;
+    }
     await deleteCardMutation.mutateAsync(cardId);
-  }
+  };
 
-  async function renameBoard(title: string) {
+  const renameBoard = async (title: string) => {
     const cleanTitle = title.trim();
-    if (!cleanTitle || !boardId.value) return;
+    if (!cleanTitle || !boardId.value) {
+      return;
+    }
     await DB.updateDocument(DB_ID, COLLECTION_BOARD_ID, boardId.value, { name: cleanTitle });
     await queryClient.invalidateQueries({ queryKey: ['board'] });
-  }
+  };
 
   const boardTitle = computed(() => `Доска ${boardId.value}`);
   return { columns, boardTitle, moveCard, addCard, updateCard, deleteCard, renameBoard };

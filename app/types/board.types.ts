@@ -12,10 +12,10 @@ export interface BoardColumn {
 }
 
 export interface BoardComment {
-  id: string;
+  $id: string;
   author: string;
   body: string;
-  createdAt: string;
+  $createdAt: string;
 }
 
 export interface BoardCard {
