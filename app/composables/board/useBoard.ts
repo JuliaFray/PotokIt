@@ -2,10 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import { Query } from 'appwrite';
 import type { MaybeRefOrGetter } from 'vue';
 import { computed, toValue, watch } from 'vue';
+import { useWorkspaces } from '~/composables/workspace/useWorkspaces.ts';
 import { DB, ID } from '~/config/appwrite.ts';
 import { effectiveWorkspaceRole } from '~/composables/workspace/useWorkspacePermissions.ts';
 import type { CreateBoardInput } from '~/types/board.types.ts';
-import type { Board, Workspace } from '~/types/workspace.types.ts';
+import type { Board } from '~/types/workspace.types.ts';
 import { WorkspaceRole } from '~/types/workspace.types.ts';
 import { COLLECTION_BOARD_ID, DB_ID } from '~~/app.constants.ts';
 
@@ -20,10 +21,13 @@ export const useBoard = (workspaceId: MaybeRefOrGetter<string>) => {
   const authStore = useAuthStore();
   const currentWorkspaceId = () => toValue(workspaceId);
   const boardQueryKey = computed(() => ['board', currentWorkspaceId()] as const);
-  const currentWorkspace = computed(() => workspaces.value.find((item) => item.$id === currentWorkspaceId()));
+  const currentWorkspace = computed(() =>
+    workspaces.value.find((item) => item.$id === currentWorkspaceId()),
+  );
   const role = computed(() => effectiveWorkspaceRole(currentWorkspace.value, authStore.user.$id));
   const assertPermission = (allowed: WorkspaceRole[]) => {
-    if (!role.value || !allowed.includes(role.value)) throw new Error('Недостаточно прав для этого действия.');
+    if (!role.value || !allowed.includes(role.value))
+      throw new Error('Недостаточно прав для этого действия.');
   };
 
   const boardQuery = useQuery({
@@ -31,14 +35,22 @@ export const useBoard = (workspaceId: MaybeRefOrGetter<string>) => {
     enabled: computed(() => Boolean(currentWorkspaceId())),
     queryFn: ({ queryKey }) => {
       const selectedWorkspaceId = queryKey[1];
-      if (!selectedWorkspaceId) return Promise.reject(new Error('Рабочее пространство не выбрано.'));
-      return DB.listDocuments(DB_ID, COLLECTION_BOARD_ID, [Query.contains('workspace.$id', [selectedWorkspaceId])]);
+      if (!selectedWorkspaceId)
+        return Promise.reject(new Error('Рабочее пространство не выбрано.'));
+      return DB.listDocuments(DB_ID, COLLECTION_BOARD_ID, [
+        Query.contains('workspace.$id', [selectedWorkspaceId]),
+      ]);
     },
-    select: (data) => (data.documents ?? []).map((document) => ({ ...document, id: document.$id })) as unknown as Board[],
+    select: (data) =>
+      (data.documents ?? []).map((document) => ({
+        ...document,
+        id: document.$id,
+      })) as unknown as Board[],
   });
 
   const createBoardMutation = useMutation({
-    mutationFn: (board: WorkspaceBoard) => DB.createDocument(DB_ID, COLLECTION_BOARD_ID, ID.unique(), board),
+    mutationFn: (board: WorkspaceBoard) =>
+      DB.createDocument(DB_ID, COLLECTION_BOARD_ID, ID.unique(), board),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: boardQueryKey.value }),
   });
   const updateBoardMutation = useMutation({
@@ -50,22 +62,40 @@ export const useBoard = (workspaceId: MaybeRefOrGetter<string>) => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: boardQueryKey.value }),
   });
 
-  const persist = () => { if (import.meta.client) localStorage.setItem(STORAGE_KEY, JSON.stringify(boards.value)); };
-  watch(currentWorkspaceId, () => { boards.value = []; hydrated.value = false; }, { immediate: true });
-  watch(boardQuery.data, (items) => {
-    if (!items) return;
-    boards.value = items;
-    hydrated.value = true;
-  }, { immediate: true });
+  const persist = () => {
+    if (import.meta.client) localStorage.setItem(STORAGE_KEY, JSON.stringify(boards.value));
+  };
+  watch(
+    currentWorkspaceId,
+    () => {
+      boards.value = [];
+      hydrated.value = false;
+    },
+    { immediate: true },
+  );
+  watch(
+    boardQuery.data,
+    (items) => {
+      if (!items) return;
+      boards.value = items;
+      hydrated.value = true;
+    },
+    { immediate: true },
+  );
 
   const createBoard = async (input: CreateBoardInput): Promise<Board> => {
     assertPermission([WorkspaceRole.OWNER, WorkspaceRole.ADMIN]);
     const cleanName = input.name.trim();
     const workspace = currentWorkspaceId();
-    if (!cleanName || !workspace) throw new Error('Укажите название доски и рабочего пространства.');
+    if (!cleanName || !workspace)
+      throw new Error('Укажите название доски и рабочего пространства.');
     const board: WorkspaceBoard = {
       name: cleanName,
-      slug: createSlug(cleanName, boards.value.map((item) => item.name), 'board'),
+      slug: createSlug(
+        cleanName,
+        boards.value.map((item) => item.name),
+        'board',
+      ),
       ...(input.description?.trim() ? { description: input.description.trim() } : {}),
       workspace,
       color: input.color,
@@ -86,7 +116,7 @@ export const useBoard = (workspaceId: MaybeRefOrGetter<string>) => {
     if (!board) throw new Error('Доска не найдена в этом рабочем пространстве.');
     const updated = { ...board, name: cleanName, description: description?.trim() || undefined };
     await updateBoardMutation.mutateAsync(updated);
-    boards.value = boards.value.map((item) => item.$id === id ? updated : item);
+    boards.value = boards.value.map((item) => (item.$id === id ? updated : item));
     persist();
   };
 

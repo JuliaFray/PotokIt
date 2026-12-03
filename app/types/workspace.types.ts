@@ -1,5 +1,3 @@
-import type { Board } from './workspace.types';
-
 export enum BoardColor {
   VIOLET = 'violet',
   SKY = 'sky',
