@@ -53,10 +53,19 @@ const saveBoard = async (input: CreateBoardInput) => {
             Выберите доску или создайте новую для своей команды.
           </p>
         </div>
-        <UiButton class="gap-2" @click="isCreateDialogOpen = true">
-          <Icon name="lucide:plus" size="17" aria-hidden="true" />
-          Новая доска
-        </UiButton>
+        <div class="flex flex-wrap gap-3">
+          <NuxtLink
+            :to="`/w/${encodeURIComponent(workspaceSlug)}/settings/members`"
+            class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground"
+          >
+            <Icon name="lucide:users" size="17" aria-hidden="true" />
+            Участники
+          </NuxtLink>
+          <UiButton class="gap-2" @click="isCreateDialogOpen = true">
+            <Icon name="lucide:plus" size="17" aria-hidden="true" />
+            Новая доска
+          </UiButton>
+        </div>
       </header>
 
       <section
