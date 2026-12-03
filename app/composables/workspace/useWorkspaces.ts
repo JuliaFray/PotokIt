@@ -7,21 +7,26 @@ import { COLLECTION_WORKSPACE_ID, DB_ID } from '~~/app.constants.ts';
 
 const STORAGE_KEY = 'potokit.workspaces.v1';
 
+function normalizeEmail(email: string): string {
+  return email.trim().toLocaleLowerCase('en-US');
+}
+
 export const useWorkspaces = () => {
   const workspaces = useState<Workspace[]>('workspaces', (): Workspace[] => []);
   const hydrated = useState('workspaces-hydrated', () => false);
   const queryClient = useQueryClient();
   const authStore = useAuthStore();
+  const userEmail = computed(() => normalizeEmail(authStore.user.email));
 
   const workspaceQuery = useQuery({
-    queryKey: ['workspace', authStore.user.$id],
+    queryKey: ['workspace', userEmail],
     queryFn: () => DB.listDocuments(DB_ID, COLLECTION_WORKSPACE_ID, [
       Query.or([
-        Query.equal('userOwner', authStore.user.$id),
-        Query.contains('members', [authStore.user.$id]),
+        Query.equal('userOwner', userEmail.value),
+        Query.contains('members', [userEmail.value]),
       ]),
     ]),
-    enabled: !!authStore.user.$id,
+    enabled: computed(() => !!userEmail.value),
     select: (data) => (data.documents ?? []) as unknown as Workspace[],
   });
 
@@ -52,7 +57,7 @@ export const useWorkspaces = () => {
 
   const requireOwner = (id?: string) => {
     const workspace = workspaces.value.find((item) => item.$id === id);
-    const role = effectiveWorkspaceRole(workspace, authStore.user.$id);
+    const role = effectiveWorkspaceRole(workspace, userEmail.value);
     if (!workspace || ![WorkspaceRole.OWNER, WorkspaceRole.ADMIN].includes(role!)) {
       throw new Error('Недостаточно прав для управления рабочим пространством.');
     }
@@ -61,11 +66,11 @@ export const useWorkspaces = () => {
 
   const createWorkspace = async (name: string): Promise<Workspace> => {
     const cleanName = name.trim();
-    if (!cleanName || !authStore.user.$id) throw new Error('Войдите и укажите название рабочего пространства.');
+    if (!cleanName || !userEmail.value) throw new Error('Войдите и укажите название рабочего пространства.');
     const workspace: Workspace = {
       name: cleanName,
       slug: createSlug(cleanName, workspaces.value.map((item) => item.slug), 'workspace'),
-      userOwner: authStore.user.$id,
+      userOwner: userEmail.value,
       boards: [],
       role: WorkspaceRole.OWNER,
       members: [],
@@ -88,21 +93,23 @@ export const useWorkspaces = () => {
     persist();
   };
 
-  const setWorkspaceMember = async (workspaceId: string, userId: string, role?: WorkspaceRole) => {
+  const setWorkspaceMember = async (workspaceId: string, email: string, role?: WorkspaceRole) => {
     const workspace = requireOwner(workspaceId);
-    const cleanUserId = userId.trim();
-    if (!cleanUserId || cleanUserId === workspace.userOwner) throw new Error('Укажите корректный ID участника.');
-    const members = new Set(workspace.members ?? []);
+    const cleanEmail = normalizeEmail(email);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail === normalizeEmail(workspace.userOwner)) {
+      throw new Error('Укажите корректный email участника, отличный от email владельца.');
+    }
+    const members = new Set((workspace.members ?? []).map(normalizeEmail));
     const roles = (() => {
       try { return JSON.parse(workspace.memberRoles ?? '{}') as Record<string, WorkspaceRole>; }
       catch { return {}; }
     })();
     if (role) {
-      members.add(cleanUserId);
-      roles[cleanUserId] = role;
+      members.add(cleanEmail);
+      roles[cleanEmail] = role;
     } else {
-      members.delete(cleanUserId);
-      delete roles[cleanUserId];
+      members.delete(cleanEmail);
+      delete roles[cleanEmail];
     }
     const updated = { ...workspace, members: [...members], memberRoles: JSON.stringify(roles) };
     await updateWorkspaceMutation.mutateAsync(updated);

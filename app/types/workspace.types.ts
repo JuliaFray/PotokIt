@@ -14,7 +14,7 @@ export enum WorkspaceRole {
 }
 
 export interface WorkspaceMember {
-  userId: string;
+  email: string;
   role: WorkspaceRole;
 }
 
@@ -22,13 +22,14 @@ export interface Workspace {
   $id?: string;
   name: string;
   slug: string;
+  /** Email address of the workspace owner. */
   userOwner: string;
   boards: Board[];
   /** Role value retained for legacy workspace documents; effective roles come from owner/memberRoles. */
   role: WorkspaceRole;
-  /** Appwrite string-array attribute containing user IDs granted access to this workspace. */
+  /** Appwrite string-array attribute containing email addresses granted access to this workspace. */
   members?: string[];
-  /** JSON-encoded { userId: role } map (Appwrite string attribute). */
+  /** JSON-encoded { email: role } map (Appwrite string attribute). */
   memberRoles?: string;
 }
 

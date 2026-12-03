@@ -16,6 +16,10 @@ export type WorkspacePermission =
   | 'delete_card'
   | 'manage_members';
 
+function normalizeEmail(email: string): string {
+  return email.trim().toLocaleLowerCase('en-US');
+}
+
 function parseRoles(value?: string): Record<string, WorkspaceRole> {
   if (!value) return {};
   try {
@@ -29,20 +33,22 @@ function parseRoles(value?: string): Record<string, WorkspaceRole> {
 
 export function workspaceMemberList(workspace: Workspace): WorkspaceMember[] {
   const roles = parseRoles(workspace.memberRoles);
-  return (workspace.members ?? []).map((userId) => ({
-    userId,
-    role: roles[userId] ?? WorkspaceRole.VIEWER,
+  return (workspace.members ?? []).map((email) => ({
+    email,
+    role: roles[normalizeEmail(email)] ?? WorkspaceRole.VIEWER,
   }));
 }
 
 export function effectiveWorkspaceRole(
   workspace: Workspace | undefined,
-  userId: string,
+  userEmail: string,
 ): WorkspaceRole | undefined {
-  if (!workspace || !userId) return undefined;
-  if (workspace.userOwner === userId) return WorkspaceRole.OWNER;
-  if (!(workspace.members ?? []).includes(userId)) return undefined;
-  return parseRoles(workspace.memberRoles)[userId] ?? WorkspaceRole.VIEWER;
+  const email = normalizeEmail(userEmail);
+  if (!workspace || !email) return undefined;
+  if (normalizeEmail(workspace.userOwner) === email) return WorkspaceRole.OWNER;
+  const members = (workspace.members ?? []).map(normalizeEmail);
+  if (!members.includes(email)) return undefined;
+  return parseRoles(workspace.memberRoles)[email] ?? WorkspaceRole.VIEWER;
 }
 
 const rolePermissions: Record<WorkspaceRole, readonly WorkspacePermission[]> = {
@@ -64,9 +70,9 @@ const rolePermissions: Record<WorkspaceRole, readonly WorkspacePermission[]> = {
 
 export function useWorkspacePermissions(workspace: MaybeRefOrGetter<Workspace | undefined>) {
   const authStore = useAuthStore();
-  const role = computed(() => effectiveWorkspaceRole(toValue(workspace), authStore.user.$id));
+  const role = computed(() => effectiveWorkspaceRole(toValue(workspace), authStore.user.email));
   const can = (permission: WorkspacePermission) => {
-    if (permission === 'create_workspace') return Boolean(authStore.user.$id);
+    if (permission === 'create_workspace') return Boolean(authStore.user.email);
     return Boolean(role.value && rolePermissions[role.value].includes(permission));
   };
   return { role, can };
