@@ -9,15 +9,26 @@ const emit = defineEmits<{
   deleteCard: [cardId: string, columnId: string];
 }>();
 
-const draggedCardId = ref<Nullable<string>>(null);
+const onDragStart = (event: DragEvent, cardId: string) => {
+  event.dataTransfer?.setData('text/plain', cardId);
+  event.dataTransfer?.setData('application/x-card-id', cardId);
 
-function onDrop() {
-  if (!draggedCardId.value) {
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move';
+  }
+};
+
+const onDrop = (event: DragEvent) => {
+  const cardId =
+    event.dataTransfer?.getData('application/x-card-id') ||
+    event.dataTransfer?.getData('text/plain');
+
+  if (!cardId) {
     return;
   }
-  emit('moveCard', draggedCardId.value, props.column.id);
-  draggedCardId.value = null;
-}
+
+  emit('moveCard', cardId, props.column.id);
+};
 </script>
 
 <template>
@@ -53,8 +64,7 @@ function onDrop() {
         :key="card.$id"
         draggable="true"
         class="group cursor-grab rounded-lg border border-border bg-card p-3 shadow-sm transition hover:border-primary/50 hover:shadow-md active:cursor-grabbing"
-        @dragstart="draggedCardId = card.$id || 'test'"
-        @dragend="draggedCardId = null"
+        @dragstart="onDragStart($event, card.$id)"
         @click="emit('editCard', card)"
       >
         <div class="mb-2 flex items-start justify-between gap-2">
