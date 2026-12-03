@@ -12,17 +12,32 @@ onMounted(async () => {
 
 <template>
   <LayoutLoader v-if="isLoadingStore.isLoading" />
-  <main v-else :class="{ grid: authStore.isAuth }">
+  <main v-else class="app-shell" :class="{ 'app-shell--authenticated': authStore.isAuth }">
     <LayoutSidebar v-if="authStore.isAuth" />
-    <div class="min-w-0">
+    <div class="app-content">
       <slot />
     </div>
   </main>
 </template>
 
 <style scoped>
-.grid {
+.app-shell {
+  min-height: 100vh;
+  background: var(--background);
+}
+
+.app-shell--authenticated {
   display: grid;
-  grid-template-columns: 1fr 6fr;
+  grid-template-columns: 248px minmax(0, 1fr);
+}
+
+.app-content {
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .app-shell--authenticated {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
