@@ -1,18 +1,14 @@
-export const createSlug = (name: string, objNames: string[], prefix: string) => {
-  const base =
-    name
-      .trim()
-      .toLocaleLowerCase('en')
-      .normalize('NFKC')
-      .replace(/[^\p{L}\p{N}]+/gu, '-')
-      .replace(/^-|-$/g, '') || prefix;
+import slug from 'slug';
 
-  let slug = base;
+export const createSlug = (name: string, objNames: string[]) => {
+  const base = slug(name);
+
+  let slugStr = base;
   let suffix = 2;
-  while (objNames.some((objName) => objName === slug)) {
-    slug = `${base}-${suffix}`;
+  while (objNames.some((objName) => objName === slugStr)) {
+    slugStr = `${base}-${suffix}`;
     suffix += 1;
   }
 
-  return slug;
+  return slugStr;
 };

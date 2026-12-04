@@ -94,7 +94,6 @@ export const useBoard = (workspaceId: MaybeRefOrGetter<string>) => {
       slug: createSlug(
         cleanName,
         boards.value.map((item) => item.name),
-        'board',
       ),
       ...(input.description?.trim() ? { description: input.description.trim() } : {}),
       workspace,

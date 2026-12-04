@@ -7,6 +7,8 @@ definePageMeta({ middleware: ['auth', 'workspace'] });
 
 const route = useRoute();
 const boardSlug = computed(() => String(route.params.boardSlug));
+
+useHead({ title: `${boardSlug.value} | PotokIt` });
 </script>
 
 <template>

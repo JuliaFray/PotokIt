@@ -20,12 +20,13 @@ export const useWorkspaces = () => {
 
   const workspaceQuery = useQuery({
     queryKey: ['workspace', userEmail],
-    queryFn: () => DB.listDocuments(DB_ID, COLLECTION_WORKSPACE_ID, [
-      Query.or([
-        Query.equal('userOwner', userEmail.value),
-        Query.contains('members', [userEmail.value]),
+    queryFn: () =>
+      DB.listDocuments(DB_ID, COLLECTION_WORKSPACE_ID, [
+        Query.or([
+          Query.equal('userOwner', userEmail.value),
+          Query.contains('members', [userEmail.value]),
+        ]),
       ]),
-    ]),
     enabled: computed(() => !!userEmail.value),
     select: (data) => (data.documents ?? []) as unknown as Workspace[],
   });
@@ -49,11 +50,15 @@ export const useWorkspaces = () => {
     if (import.meta.client) localStorage.setItem(STORAGE_KEY, JSON.stringify(workspaces.value));
   };
 
-  watch(workspaceQuery.data, (items) => {
-    if (!items) return;
-    workspaces.value = items;
-    hydrated.value = true;
-  }, { immediate: true });
+  watch(
+    workspaceQuery.data,
+    (items) => {
+      if (!items) return;
+      workspaces.value = items;
+      hydrated.value = true;
+    },
+    { immediate: true },
+  );
 
   const requireOwner = (id?: string) => {
     const workspace = workspaces.value.find((item) => item.$id === id);
@@ -66,10 +71,15 @@ export const useWorkspaces = () => {
 
   const createWorkspace = async (name: string): Promise<Workspace> => {
     const cleanName = name.trim();
-    if (!cleanName || !userEmail.value) throw new Error('Войдите и укажите название рабочего пространства.');
+    if (!cleanName || !userEmail.value) {
+      throw new Error('Войдите и укажите название рабочего пространства.');
+    }
     const workspace: Workspace = {
       name: cleanName,
-      slug: createSlug(cleanName, workspaces.value.map((item) => item.slug), 'workspace'),
+      slug: createSlug(
+        cleanName,
+        workspaces.value.map((item) => item.slug),
+      ),
       userOwner: userEmail.value,
       boards: [],
       role: WorkspaceRole.OWNER,
@@ -89,20 +99,26 @@ export const useWorkspaces = () => {
     if (!cleanName) throw new Error('Укажите название рабочего пространства.');
     const updated = { ...workspace, name: cleanName };
     await updateWorkspaceMutation.mutateAsync(updated);
-    workspaces.value = workspaces.value.map((item) => item.$id === id ? updated : item);
+    workspaces.value = workspaces.value.map((item) => (item.$id === id ? updated : item));
     persist();
   };
 
   const setWorkspaceMember = async (workspaceId: string, email: string, role?: WorkspaceRole) => {
     const workspace = requireOwner(workspaceId);
     const cleanEmail = normalizeEmail(email);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail === normalizeEmail(workspace.userOwner)) {
+    if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) ||
+      cleanEmail === normalizeEmail(workspace.userOwner)
+    ) {
       throw new Error('Укажите корректный email участника, отличный от email владельца.');
     }
     const members = new Set((workspace.members ?? []).map(normalizeEmail));
     const roles = (() => {
-      try { return JSON.parse(workspace.memberRoles ?? '{}') as Record<string, WorkspaceRole>; }
-      catch { return {}; }
+      try {
+        return JSON.parse(workspace.memberRoles ?? '{}') as Record<string, WorkspaceRole>;
+      } catch {
+        return {};
+      }
     })();
     if (role) {
       members.add(cleanEmail);
@@ -113,7 +129,7 @@ export const useWorkspaces = () => {
     }
     const updated = { ...workspace, members: [...members], memberRoles: JSON.stringify(roles) };
     await updateWorkspaceMutation.mutateAsync(updated);
-    workspaces.value = workspaces.value.map((item) => item.$id === workspaceId ? updated : item);
+    workspaces.value = workspaces.value.map((item) => (item.$id === workspaceId ? updated : item));
     persist();
   };
 
@@ -126,5 +142,12 @@ export const useWorkspaces = () => {
     return true;
   };
 
-  return { workspaces, hydrated, createWorkspace, updateWorkspace, setWorkspaceMember, deleteWorkspace };
+  return {
+    workspaces,
+    hydrated,
+    createWorkspace,
+    updateWorkspace,
+    setWorkspaceMember,
+    deleteWorkspace,
+  };
 };
