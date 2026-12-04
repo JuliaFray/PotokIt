@@ -37,6 +37,39 @@
         --radius: 0.65rem;
     }
 
+    :root.dark {
+        color-scheme: dark;
+        --background: #101522;
+        --foreground: 220 22% 92%;
+
+        --muted: #1c2433;
+        --muted-foreground: 218 13% 65%;
+
+        --popover: 222 26% 13%;
+        --popover-foreground: 220 22% 92%;
+
+        --card: #171f2e;
+        --card-foreground: 220 22% 92%;
+
+        --border: #2a3547;
+        --input: #303b4e;
+        --sidebar: #111827;
+
+        --primary: #8b83ff;
+        --primary-foreground: #ffffff;
+
+        --secondary: #252f40;
+        --secondary-foreground: 220 22% 90%;
+
+        --accent: 220 22% 20%;
+        --accent-foreground: 220 22% 92%;
+
+        --destructive: 0 62% 44%;
+        --destructive-foreground: 0 0% 100%;
+
+        --ring: #7770e8;
+    }
+
     * { @apply border-border; }
 
     html { min-width: 320px; background: var(--background); }

@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import { computed } from 'vue';
-import Menu from '~/components/layout/Menu.vue';
 import { logout } from '~/composables/auth/useAuth.ts';
 
 const router = useRouter();
@@ -20,13 +18,14 @@ const userInitials = computed(() => userLabel.value.trim().slice(0, 2).toLocaleU
     <Menu />
 
     <div class="app-sidebar__bottom">
-      <div class="app-user">
+      <NuxtLink to="/settings/profile" class="app-user" aria-label="Общие настройки профиля">
         <span class="app-user__avatar">{{ userInitials }}</span>
         <span class="app-user__details"
           ><strong>{{ userLabel }}</strong
           ><small>Аккаунт</small></span
         >
-      </div>
+        <Icon class="app-user__settings" name="lucide:settings-2" size="17" aria-hidden="true" />
+      </NuxtLink>
       <button class="app-logout" type="button" @click="logout(router)">
         <Icon name="lucide:log-out" size="17" />
         <span>Выйти</span>
@@ -45,7 +44,7 @@ const userInitials = computed(() => userLabel.value.trim().slice(0, 2).toLocaleU
   flex-direction: column;
   padding: 24px 16px 16px;
   color: #e8ecf5;
-  background: #19233b;
+  background: var(--sidebar);
 }
 
 .app-brand {
@@ -99,6 +98,15 @@ const userInitials = computed(() => userLabel.value.trim().slice(0, 2).toLocaleU
   align-items: center;
   gap: 10px;
   padding: 8px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.16s ease;
+}
+.app-user:hover,
+.app-user:focus-visible {
+  background: rgb(255 255 255 / 8%);
+  outline: none;
 }
 .app-user__avatar {
   display: grid;
@@ -115,6 +123,7 @@ const userInitials = computed(() => userLabel.value.trim().slice(0, 2).toLocaleU
 .app-user__details {
   display: flex;
   min-width: 0;
+  flex: 1;
   flex-direction: column;
   gap: 3px;
 }
@@ -128,6 +137,10 @@ const userInitials = computed(() => userLabel.value.trim().slice(0, 2).toLocaleU
 .app-user__details small {
   color: #9da8be;
   font-size: 11px;
+}
+.app-user__settings {
+  flex: 0 0 auto;
+  color: #9da8be;
 }
 .app-logout {
   display: flex;
