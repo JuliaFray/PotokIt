@@ -18,6 +18,12 @@ export interface BoardComment {
   $createdAt: string;
 }
 
+export enum CardTypes {
+  CARD = 'Card',
+  BUG = 'Bug',
+  FEATURE = 'Feature',
+}
+
 export interface BoardCard {
   $id: string;
   $createdAt?: string;
@@ -30,6 +36,7 @@ export interface BoardCard {
   comments?: BoardComment[];
   commentsCount?: number;
   dueDate?: string;
+  cardType: CardTypes;
 }
 
 export interface BoardCardInput {
@@ -38,4 +45,5 @@ export interface BoardCardInput {
   members?: string[];
   tags?: string[];
   comments?: BoardComment[];
+  cardType?: CardTypes;
 }

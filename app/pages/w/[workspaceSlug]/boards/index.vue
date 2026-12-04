@@ -7,7 +7,6 @@ import { useBoard } from '~/composables/board/useBoard.ts';
 import { useWorkspacePermissions } from '~/composables/workspace/useWorkspacePermissions.ts';
 import { useWorkspaces } from '~/composables/workspace/useWorkspaces.ts';
 import type { CreateBoardInput } from '~/types/board.types.ts';
-import type { Workspace } from '~/types/workspace.types.ts';
 
 definePageMeta({ middleware: ['auth', 'workspace'] });
 
@@ -49,20 +48,28 @@ const saveBoard = async (input: CreateBoardInput) => {
 };
 
 const saveWorkspaceName = async (name: string) => {
-  if (!workspaceRef.value?.$id) return;
+  if (!workspaceRef.value?.$id) {
+    return;
+  }
   try {
     await updateWorkspace(name, workspaceRef.value.$id);
     isRenameDialogOpen.value = false;
     error.value = '';
   } catch (cause) {
     error.value =
-      cause instanceof Error ? cause.message : 'Не удалось изменить название рабочего пространства.';
+      cause instanceof Error
+        ? cause.message
+        : 'Не удалось изменить название рабочего пространства.';
   }
 };
 
-const removeBoard = async (board: Workspace) => {
-  if (!can('delete_board')) return;
-  if (!window.confirm(`Удалить доску «${board.name}»? Это действие нельзя отменить.`)) return;
+const removeBoard = async (board: Board) => {
+  if (!can('delete_board')) {
+    return;
+  }
+  if (!window.confirm(`Удалить доску «${board.name}»? Это действие нельзя отменить.`)) {
+    return;
+  }
 
   try {
     await deleteBoard(board.$id);
@@ -110,7 +117,11 @@ const removeBoard = async (board: Workspace) => {
         </div>
       </header>
 
-      <p v-if="error" class="mb-5 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400" role="alert">
+      <p
+        v-if="error"
+        class="mb-5 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400"
+        role="alert"
+      >
         {{ error }}
       </p>
 

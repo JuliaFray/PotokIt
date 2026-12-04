@@ -2,7 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import { ID, Query } from 'appwrite';
 import { computed } from 'vue';
 import { DB } from '~/config/appwrite.ts';
-import type { BoardCard, BoardCardInput, BoardColumn } from '~/types/board.types.ts';
+import {
+  type BoardCard,
+  type BoardCardInput,
+  type BoardColumn,
+  CardTypes,
+} from '~/types/board.types.ts';
 import { COLLECTION_BOARD_ID, COLLECTION_CARD_ID, DB_ID } from '~~/app.constants.ts';
 
 type StoredCard = Omit<BoardCard, 'members' | 'tags' | 'comments'> & {
@@ -42,6 +47,7 @@ function serializeCardInput(input: BoardCardInput) {
     description: input.description ?? '',
     members: input.members ?? [],
     tags: input.tags ?? [],
+    cardType: CardTypes.CARD,
     // comments: JSON.stringify(input.comments ?? []),
   };
 }

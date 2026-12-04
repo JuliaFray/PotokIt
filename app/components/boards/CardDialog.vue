@@ -33,7 +33,9 @@ const availableMembers = computed(() => {
   return candidates
     .filter((member) => {
       const email = member.email.trim().toLocaleLowerCase('en-US');
-      if (!email || seen.has(email)) return false;
+      if (!email || seen.has(email)) {
+        return false;
+      }
       seen.add(email);
       return true;
     })
@@ -58,7 +60,9 @@ const commentDraft = ref('');
 watch(
   () => [props.open, props.card?.$id] as const,
   ([open]) => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     title.value = props.card?.title ?? '';
     description.value = props.card?.description ?? '';
     members.value = [...(props.card?.members ?? [])];
@@ -93,9 +97,13 @@ const selectedMembersLabel = computed(() =>
 );
 
 const formatDate = (value?: string) => {
-  if (!value) return props.card ? '—' : 'Появится после сохранения';
+  if (!value) {
+    return props.card ? '—' : 'Появится после сохранения';
+  }
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) {
+    return '—';
+  }
   return new Intl.DateTimeFormat('ru-RU', {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -117,7 +125,9 @@ const addTag = (tag: string) => {
 
 const addComment = () => {
   const body = commentDraft.value.trim();
-  if (!body) return;
+  if (!body) {
+    return;
+  }
   comments.value.push({
     $id: globalThis.crypto?.randomUUID?.() ?? `comment-${Date.now()}`,
     author: authStore.user.name || authStore.user.email || 'Пользователь',
@@ -129,7 +139,9 @@ const addComment = () => {
 
 const submit = () => {
   const cleanTitle = title.value.trim();
-  if (!cleanTitle) return;
+  if (!cleanTitle) {
+    return;
+  }
   emit(
     'submit',
     {
