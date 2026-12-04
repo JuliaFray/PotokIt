@@ -5,13 +5,27 @@ import { computed, toValue, watch } from 'vue';
 import { useWorkspaces } from '~/composables/workspace/useWorkspaces.ts';
 import { DB, ID } from '~/config/appwrite.ts';
 import { effectiveWorkspaceRole } from '~/composables/workspace/useWorkspacePermissions.ts';
-import type { CreateBoardInput } from '~/types/board.types.ts';
+import type { BoardPanel, CreateBoardInput } from '~/types/board.types.ts';
 import type { Board } from '~/types/workspace.types.ts';
 import { WorkspaceRole } from '~/types/workspace.types.ts';
 import { COLLECTION_BOARD_ID, DB_ID } from '~~/app.constants.ts';
 
 const STORAGE_KEY = 'potokit.boards.v1';
-type WorkspaceBoard = Board & { workspace: string };
+type WorkspaceBoard = Board & { workspace: string; panels?: string };
+const DEFAULT_PANELS: BoardPanel[] = [{ id: 'default', name: 'Основная', position: 0 }];
+
+function parsePanels(value: unknown): BoardPanel[] {
+  if (Array.isArray(value)) return value as BoardPanel[];
+  if (typeof value === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      if (Array.isArray(parsed) && parsed.length) return parsed as BoardPanel[];
+    } catch {
+      // Older boards have no panel metadata; give them a default panel.
+    }
+  }
+  return DEFAULT_PANELS.map((panel) => ({ ...panel }));
+}
 
 export const useBoard = (workspaceId: MaybeRefOrGetter<string>) => {
   const boards = useState<Board[]>('boards', (): Board[] => []);
@@ -45,6 +59,7 @@ export const useBoard = (workspaceId: MaybeRefOrGetter<string>) => {
       (data.documents ?? []).map((document) => ({
         ...document,
         id: document.$id,
+        panels: parsePanels(document.panels),
       })) as unknown as Board[],
   });
 
@@ -54,7 +69,8 @@ export const useBoard = (workspaceId: MaybeRefOrGetter<string>) => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: boardQueryKey.value }),
   });
   const updateBoardMutation = useMutation({
-    mutationFn: (board: Board) => DB.updateDocument(DB_ID, COLLECTION_BOARD_ID, board.$id!, board),
+    mutationFn: (input: { id: string; data: Record<string, unknown> }) =>
+      DB.updateDocument(DB_ID, COLLECTION_BOARD_ID, input.id, input.data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: boardQueryKey.value }),
   });
   const deleteBoardMutation = useMutation({
@@ -89,6 +105,7 @@ export const useBoard = (workspaceId: MaybeRefOrGetter<string>) => {
     const workspace = currentWorkspaceId();
     if (!cleanName || !workspace)
       throw new Error('Укажите название доски и рабочего пространства.');
+    const panels = DEFAULT_PANELS.map((panel) => ({ ...panel }));
     const board: WorkspaceBoard = {
       name: cleanName,
       slug: createSlug(
@@ -99,9 +116,10 @@ export const useBoard = (workspaceId: MaybeRefOrGetter<string>) => {
       workspace,
       color: input.color,
       columns: [],
+      panels: JSON.stringify(panels),
     };
     const response = await createBoardMutation.mutateAsync(board);
-    const created = { ...board, $id: response.$id };
+    const created = { ...board, panels, $id: response.$id } as unknown as Board;
     boards.value = [created, ...boards.value];
     persist();
     return created;
@@ -114,8 +132,20 @@ export const useBoard = (workspaceId: MaybeRefOrGetter<string>) => {
     const board = boards.value.find((item) => item.$id === id);
     if (!board) throw new Error('Доска не найдена в этом рабочем пространстве.');
     const updated = { ...board, name: cleanName, description: description?.trim() || undefined };
-    await updateBoardMutation.mutateAsync(updated);
+    await updateBoardMutation.mutateAsync({ id, data: updated });
     boards.value = boards.value.map((item) => (item.$id === id ? updated : item));
+    persist();
+  };
+
+  const updatePanels = async (id: string, panels: BoardPanel[]) => {
+    assertPermission([WorkspaceRole.OWNER, WorkspaceRole.ADMIN]);
+    if (!boards.value.some((item) => item.$id === id))
+      throw new Error('Доска не найдена в этом рабочем пространстве.');
+    const normalized = panels.map((panel, position) => ({ ...panel, position }));
+    await updateBoardMutation.mutateAsync({ id, data: { panels: JSON.stringify(normalized) } });
+    boards.value = boards.value.map((item) =>
+      item.$id === id ? ({ ...item, panels: normalized } as Board) : item,
+    );
     persist();
   };
 
@@ -128,5 +158,5 @@ export const useBoard = (workspaceId: MaybeRefOrGetter<string>) => {
     return true;
   };
 
-  return { boards, hydrated, createBoard, updateBoard, deleteBoard };
+  return { boards, hydrated, createBoard, updateBoard, updatePanels, deleteBoard };
 };

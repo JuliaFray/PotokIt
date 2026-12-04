@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import type { BoardCard, BoardColumn } from '~/types/board.types.ts';
 
-const props = defineProps<{ column: BoardColumn }>();
+const props = defineProps<{ column: BoardColumn; panelId: string }>();
 const emit = defineEmits<{
-  moveCard: [cardId: string, columnId: string];
-  addCard: [columnId: string];
+  moveCard: [cardId: string, columnId: string, panelId: string];
+  addCard: [columnId: string, panelId: string];
   editCard: [card: BoardCard];
   deleteCard: [cardId: string, columnId: string];
 }>();
@@ -12,22 +12,14 @@ const emit = defineEmits<{
 const onDragStart = (event: DragEvent, cardId: string) => {
   event.dataTransfer?.setData('text/plain', cardId);
   event.dataTransfer?.setData('application/x-card-id', cardId);
-
-  if (event.dataTransfer) {
-    event.dataTransfer.effectAllowed = 'move';
-  }
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
 };
 
 const onDrop = (event: DragEvent) => {
   const cardId =
     event.dataTransfer?.getData('application/x-card-id') ||
     event.dataTransfer?.getData('text/plain');
-
-  if (!cardId) {
-    return;
-  }
-
-  emit('moveCard', cardId, props.column.id);
+  if (cardId) emit('moveCard', cardId, props.column.id, props.panelId);
 };
 </script>
 
@@ -44,7 +36,7 @@ const onDrop = (event: DragEvent) => {
         <span class="size-2 shrink-0 rounded-full bg-primary" />
         <h2 class="truncate font-semibold">{{ column.name }}</h2>
         <span class="rounded-full bg-background px-2 py-0.5 text-xs text-muted-foreground">
-          {{ column.cards.length }}
+          {{ column.cards.filter((card) => card.panelId === panelId).length }}
         </span>
       </div>
       <UiButton
@@ -52,7 +44,7 @@ const onDrop = (event: DragEvent) => {
         size="icon"
         class="size-8 shrink-0 text-muted-foreground"
         :aria-label="`Добавить карточку в колонку ${column.name}`"
-        @click="emit('addCard', column.id)"
+        @click="emit('addCard', column.id, panelId)"
       >
         <Icon name="lucide:plus" size="17" />
       </UiButton>
@@ -60,7 +52,7 @@ const onDrop = (event: DragEvent) => {
 
     <div class="flex min-h-16 flex-col gap-2 px-2 pb-2">
       <article
-        v-for="card in column.cards"
+        v-for="card in column.cards.filter((item) => item.panelId === panelId)"
         :key="card.$id"
         draggable="true"
         class="group cursor-grab rounded-lg border border-border bg-card p-3 shadow-sm transition hover:border-primary/50 hover:shadow-md active:cursor-grabbing"
@@ -92,11 +84,10 @@ const onDrop = (event: DragEvent) => {
           </span>
         </footer>
       </article>
-
       <button
         type="button"
         class="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground transition hover:bg-card hover:text-foreground"
-        @click="emit('addCard', column.id)"
+        @click="emit('addCard', column.id, panelId)"
       >
         <Icon name="lucide:plus" size="16" /> Добавить карточку
       </button>

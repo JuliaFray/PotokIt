@@ -11,6 +11,12 @@ export interface BoardColumn {
   cards: BoardCard[];
 }
 
+export interface BoardPanel {
+  id: string;
+  name: string;
+  position: number;
+}
+
 export interface BoardComment {
   $id: string;
   author: string;
@@ -30,6 +36,7 @@ export interface BoardCard {
   title: string;
   description?: string;
   position: number;
+  panelId?: string;
   movedAt?: string;
   members?: string[];
   tags?: string[];
