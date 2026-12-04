@@ -172,7 +172,6 @@ const submit = () => {
       >
         <div class="flex w-full justify-between items-center gap-2">
           <div class="flex w-full justify-start items-center gap-2">
-            <label class="block text-sm font-medium" for="card-title">Название</label>
             <input
               id="card-title"
               v-model="title"
@@ -196,36 +195,16 @@ const submit = () => {
       </header>
 
       <section class="min-h-0 overflow-y-auto p-5 sm:p-7" aria-label="Данные задачи">
-        <!--        <div class="mb-6">-->
-        <!--          <p class="mb-1 text-xs font-medium uppercase tracking-wide text-primary">-->
-        <!--            {{ card ? 'Карточка задачи' : 'Новая задача' }}-->
-        <!--          </p>-->
-        <!--          <h2 class="text-xl font-semibold">-->
-        <!--            {{ card ? 'Редактирование карточки' : 'Новая карточка' }}-->
-        <!--          </h2>-->
-        <!--        </div>-->
-
-        <!--        <label class="mb-2 block text-sm font-medium" for="card-title">Название</label>-->
-        <!--        <input-->
-        <!--          id="card-title"-->
-        <!--          v-model="title"-->
-        <!--          autofocus-->
-        <!--          maxlength="180"-->
-        <!--          required-->
-        <!--          class="mb-5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-primary"-->
-        <!--          placeholder="Название задачи"-->
-        <!--        />-->
-
         <div
           class="grid gap-3 rounded-lg border border-border bg-background/50 p-3 text-sm sm:grid-cols-2 mb-4"
         >
           <div>
             <p class="text-xs text-muted-foreground">Создана</p>
-            <p class="mt-1">{{ formatDate(card?.$createdAt) }}</p>
+            <p class="text-xs mt-1">{{ formatDate(card?.$createdAt) }}</p>
           </div>
           <div>
             <p class="text-xs text-muted-foreground">Последнее перемещение</p>
-            <p class="mt-1">{{ formatDate(card?.movedAt) }}</p>
+            <p class="text-xs mt-1">{{ formatDate(card?.movedAt) }}</p>
           </div>
         </div>
 
@@ -270,18 +249,34 @@ const submit = () => {
             <span
               v-for="member in members"
               :key="member"
-              class="inline-flex max-w-full items-center gap-1 rounded-full bg-primary/15 py-1 pl-2.5 pr-1 text-xs text-primary"
+              class="inline-flex items-center gap-1 rounded-full border border-border bg-secondary py-1 pl-2.5 pr-1 text-xs"
             >
-              <span class="truncate">{{ member }}</span>
+              {{ member }}
               <button
                 type="button"
-                class="grid size-5 shrink-0 place-items-center rounded-full hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                class="grid size-5 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 :aria-label="`Удалить участника ${member}`"
                 @click="members = members.filter((item) => item !== member)"
               >
                 <Icon name="lucide:x" size="13" />
               </button>
             </span>
+
+            <!--            <span-->
+            <!--              v-for="member in members"-->
+            <!--              :key="member"-->
+            <!--              class="inline-flex max-w-full items-center gap-1 rounded-full bg-primary/15 py-1 pl-2.5 pr-1 text-xs text-primary"-->
+            <!--            >-->
+            <!--              <span class="truncate">{{ member }}</span>-->
+            <!--              <button-->
+            <!--                type="button"-->
+            <!--                class="grid size-5 shrink-0 place-items-center rounded-full hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"-->
+            <!--                :aria-label="`Удалить участника ${member}`"-->
+            <!--                @click="members = members.filter((item) => item !== member)"-->
+            <!--              >-->
+            <!--                <Icon name="lucide:x" size="13" />-->
+            <!--              </button>-->
+            <!--            </span>-->
           </div>
         </section>
 

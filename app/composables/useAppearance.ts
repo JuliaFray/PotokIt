@@ -1,7 +1,7 @@
-import { computed, onMounted, watch } from 'vue';
+import { computed, onMounted } from 'vue';
 
 export type AppearanceTheme = 'light' | 'dark';
-const THEME_STORAGE_KEY = 'potokit.theme.v1';
+export const THEME_STORAGE_KEY = 'potokit.theme.v1';
 
 export function useAppearance() {
   const theme = useState<AppearanceTheme>('appearance-theme', () => 'light');
@@ -27,8 +27,6 @@ export function useAppearance() {
     }
     applyTheme(theme.value);
   });
-
-  watch(theme, (value) => applyTheme(value));
 
   return { theme: computed(() => theme.value), setTheme };
 }
