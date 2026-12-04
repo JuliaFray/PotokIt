@@ -10,6 +10,11 @@ dayjs.extend(relativeTime);
 const props = defineProps<{
   board: Board;
   workspaceSlug: string;
+  canDelete?: boolean;
+}>();
+
+const emit = defineEmits<{
+  delete: [board: Board];
 }>();
 
 const colorClasses: Record<Board['color'], string> = {
@@ -27,12 +32,14 @@ const boardUrl = computed(
 </script>
 
 <template>
-  <NuxtLink
-    :to="boardUrl"
-    class="group overflow-hidden rounded-xl border border-border bg-card transition duration-200 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+  <article
+    class="group relative overflow-hidden rounded-xl border border-border bg-card transition duration-200 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-lg"
   >
     <div class="h-1.5" :class="colorClasses[board.color]" />
-    <div class="p-5">
+    <NuxtLink
+      :to="boardUrl"
+      class="block p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
       <div class="mb-5 flex items-start justify-between gap-3">
         <div
           :class="[
@@ -60,10 +67,19 @@ const boardUrl = computed(
       >
         <span class="inline-flex items-center gap-1.5">
           <Icon name="lucide:check-square" size="15" aria-hidden="true" />
-          {{ board.cardsCount }} карточек
+          {{ board.cardsCount ?? 0 }} карточек
         </span>
-        <span>{{ dayjs(board.$updatedAt).fromNow() }}</span>
+        <span>{{ board.$updatedAt ? dayjs(board.$updatedAt).fromNow() : '' }}</span>
       </div>
-    </div>
-  </NuxtLink>
+    </NuxtLink>
+    <button
+      v-if="canDelete"
+      type="button"
+      class="absolute right-3 top-4 grid size-9 place-items-center rounded-md bg-card/90 text-muted-foreground transition hover:bg-red-500/10 hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+      :aria-label="`Удалить доску «${board.name}»`"
+      @click="emit('delete', board)"
+    >
+      <Icon name="lucide:trash-2" size="17" aria-hidden="true" />
+    </button>
+  </article>
 </template>
