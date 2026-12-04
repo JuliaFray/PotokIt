@@ -4,10 +4,13 @@ export interface CreateBoardInput {
   color: BoardColor;
 }
 
-export interface BoardColumn {
+export interface BoardColumnDefinition {
   id: string;
   name: string;
   position: number;
+}
+
+export interface BoardColumn extends BoardColumnDefinition {
   cards: BoardCard[];
 }
 
@@ -15,6 +18,7 @@ export interface BoardPanel {
   id: string;
   name: string;
   position: number;
+  columns: BoardColumnDefinition[];
 }
 
 export interface BoardComment {
@@ -37,6 +41,7 @@ export interface BoardCard {
   description?: string;
   position: number;
   panelId?: string;
+  columnId?: string;
   movedAt?: string;
   members?: string[];
   tags?: string[];
