@@ -40,9 +40,9 @@ function serializeCardInput(input: BoardCardInput) {
   return {
     title: input.title,
     description: input.description ?? '',
-    members: JSON.stringify(input.members ?? []),
-    tags: JSON.stringify(input.tags ?? []),
-    comments: JSON.stringify(input.comments ?? []),
+    members: input.members ?? [],
+    tags: input.tags ?? [],
+    // comments: JSON.stringify(input.comments ?? []),
   };
 }
 

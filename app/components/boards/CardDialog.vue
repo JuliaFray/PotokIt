@@ -26,9 +26,7 @@ const availableMembers = computed(() => {
   const ownerEmail = workspace.value?.userOwner.trim().toLocaleLowerCase('en-US');
   const members = workspace.value ? workspaceMemberList(workspace.value) : [];
   const candidates = [
-    ...(workspace.value?.userOwner
-      ? [{ email: workspace.value.userOwner, role: 'Владелец' }]
-      : []),
+    ...(workspace.value?.userOwner ? [{ email: workspace.value.userOwner, role: 'Владелец' }] : []),
     ...members.map((member) => ({ email: member.email, role: member.role })),
   ];
   const seen = new Set<string>();
@@ -106,7 +104,10 @@ const formatDate = (value?: string) => {
 
 const addTag = (tag: string) => {
   const cleanTag = tag.trim();
-  if (!cleanTag || tags.value.some((item) => item.toLocaleLowerCase('ru') === cleanTag.toLocaleLowerCase('ru'))) {
+  if (
+    !cleanTag ||
+    tags.value.some((item) => item.toLocaleLowerCase('ru') === cleanTag.toLocaleLowerCase('ru'))
+  ) {
     return;
   }
   tags.value.push(cleanTag);
@@ -154,36 +155,67 @@ const submit = () => {
       class="my-auto grid max-h-[92vh] w-full max-w-5xl grid-cols-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden rounded-xl border border-border bg-card shadow-2xl lg:grid-cols-2"
       @submit.prevent="submit"
     >
-      <section class="min-h-0 overflow-y-auto p-5 sm:p-7" aria-label="Данные задачи">
-        <div class="mb-6">
-          <p class="mb-1 text-xs font-medium uppercase tracking-wide text-primary">
-            {{ card ? 'Карточка задачи' : 'Новая задача' }}
-          </p>
-          <h2 class="text-xl font-semibold">
-            {{ card ? 'Редактирование карточки' : 'Новая карточка' }}
-          </h2>
+      <header
+        class="col-span-full flex justify-start gap-2 border-b border-border bg-card px-5 py-4 sm:px-7"
+      >
+        <div class="flex w-full justify-between items-center gap-2">
+          <div class="flex w-full justify-start items-center gap-2">
+            <label class="block text-sm font-medium" for="card-title">Название</label>
+            <input
+              id="card-title"
+              v-model="title"
+              autofocus
+              maxlength="180"
+              required
+              class="rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-primary"
+              placeholder="Название задачи"
+            />
+          </div>
+
+          <button
+            type="button"
+            class="grid size-8 place-items-center rounded-md text-muted-foreground transition hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label="Закрыть карточку"
+            @click="emit('close')"
+          >
+            <Icon name="lucide:x" size="18" />
+          </button>
         </div>
+      </header>
 
-        <label class="mb-2 block text-sm font-medium" for="card-title">Название</label>
-        <input
-          id="card-title"
-          v-model="title"
-          autofocus
-          maxlength="180"
-          required
-          class="mb-5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-primary"
-          placeholder="Название задачи"
-        />
+      <section class="min-h-0 overflow-y-auto p-5 sm:p-7" aria-label="Данные задачи">
+        <!--        <div class="mb-6">-->
+        <!--          <p class="mb-1 text-xs font-medium uppercase tracking-wide text-primary">-->
+        <!--            {{ card ? 'Карточка задачи' : 'Новая задача' }}-->
+        <!--          </p>-->
+        <!--          <h2 class="text-xl font-semibold">-->
+        <!--            {{ card ? 'Редактирование карточки' : 'Новая карточка' }}-->
+        <!--          </h2>-->
+        <!--        </div>-->
 
-        <label class="mb-2 block text-sm font-medium" for="card-description">Описание</label>
-        <textarea
-          id="card-description"
-          v-model="description"
-          rows="5"
-          maxlength="5000"
-          class="mb-6 w-full resize-y rounded-md border border-input bg-background p-3 text-sm outline-none focus:border-primary"
-          placeholder="Добавьте описание..."
-        />
+        <!--        <label class="mb-2 block text-sm font-medium" for="card-title">Название</label>-->
+        <!--        <input-->
+        <!--          id="card-title"-->
+        <!--          v-model="title"-->
+        <!--          autofocus-->
+        <!--          maxlength="180"-->
+        <!--          required-->
+        <!--          class="mb-5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-primary"-->
+        <!--          placeholder="Название задачи"-->
+        <!--        />-->
+
+        <div
+          class="grid gap-3 rounded-lg border border-border bg-background/50 p-3 text-sm sm:grid-cols-2 mb-4"
+        >
+          <div>
+            <p class="text-xs text-muted-foreground">Создана</p>
+            <p class="mt-1">{{ formatDate(card?.$createdAt) }}</p>
+          </div>
+          <div>
+            <p class="text-xs text-muted-foreground">Последнее перемещение</p>
+            <p class="mt-1">{{ formatDate(card?.movedAt) }}</p>
+          </div>
+        </div>
 
         <section class="mb-6" aria-labelledby="card-members-heading">
           <h3 id="card-members-heading" class="mb-2 flex items-center gap-2 text-sm font-medium">
@@ -200,7 +232,9 @@ const submit = () => {
                 class="text-muted-foreground transition group-open:rotate-180"
               />
             </summary>
-            <div class="mt-2 max-h-52 overflow-y-auto rounded-md border border-border bg-background p-2 shadow-lg">
+            <div
+              class="mt-2 max-h-52 overflow-y-auto rounded-md border border-border bg-background p-2 shadow-lg"
+            >
               <label
                 v-for="member in availableMembers"
                 :key="member.email"
@@ -254,7 +288,9 @@ const submit = () => {
                 :aria-expanded="tagMenuOpen"
                 aria-controls="card-tag-options"
                 @focus="tagMenuOpen = true"
-                @keydown.enter.prevent="canCreateTag ? addTag(tagSearch) : tagOptions[0] && addTag(tagOptions[0])"
+                @keydown.enter.prevent="
+                  canCreateTag ? addTag(tagSearch) : tagOptions[0] && addTag(tagOptions[0])
+                "
                 @keydown.esc="tagMenuOpen = false"
               />
               <button
@@ -297,7 +333,9 @@ const submit = () => {
                 v-if="!tagOptions.length && !canCreateTag"
                 class="px-3 py-2 text-sm text-muted-foreground"
               >
-                {{ availableTags?.length ? 'Все метки уже выбраны.' : 'Введите название новой метки.' }}
+                {{
+                  availableTags?.length ? 'Все метки уже выбраны.' : 'Введите название новой метки.'
+                }}
               </p>
             </div>
           </div>
@@ -320,16 +358,15 @@ const submit = () => {
           </div>
         </section>
 
-        <div class="grid gap-3 rounded-lg border border-border bg-background/50 p-3 text-sm sm:grid-cols-2">
-          <div>
-            <p class="text-xs text-muted-foreground">Создана</p>
-            <p class="mt-1">{{ formatDate(card?.$createdAt) }}</p>
-          </div>
-          <div>
-            <p class="text-xs text-muted-foreground">Последнее перемещение</p>
-            <p class="mt-1">{{ formatDate(card?.movedAt) }}</p>
-          </div>
-        </div>
+        <label class="mb-2 block text-sm font-medium" for="card-description">Описание</label>
+        <textarea
+          id="card-description"
+          v-model="description"
+          rows="5"
+          maxlength="5000"
+          class="w-full resize-y rounded-md border border-input bg-background p-3 text-sm outline-none focus:border-primary"
+          placeholder="Добавьте описание..."
+        />
       </section>
 
       <section
@@ -340,19 +377,9 @@ const submit = () => {
           <h3 id="card-comments-heading" class="flex items-center gap-2 text-sm font-semibold">
             <Icon name="lucide:messages-square" size="17" /> Комментарии
           </h3>
-          <div class="flex items-center gap-2">
-            <span class="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground">
-              {{ comments.length }}
-            </span>
-            <button
-              type="button"
-              class="grid size-8 place-items-center rounded-md text-muted-foreground transition hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              aria-label="Закрыть карточку"
-              @click="emit('close')"
-            >
-              <Icon name="lucide:x" size="18" />
-            </button>
-          </div>
+          <span class="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground">
+            {{ comments.length }}
+          </span>
         </div>
 
         <div v-if="comments.length" class="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
@@ -375,7 +402,11 @@ const submit = () => {
           class="grid flex-1 place-items-center rounded-lg border border-dashed border-border px-4 py-8 text-center"
         >
           <div>
-            <Icon name="lucide:messages-square" size="25" class="mx-auto mb-2 text-muted-foreground" />
+            <Icon
+              name="lucide:messages-square"
+              size="25"
+              class="mx-auto mb-2 text-muted-foreground"
+            />
             <p class="text-sm font-medium">Комментариев пока нет</p>
             <p class="mt-1 text-xs text-muted-foreground">Оставьте первый комментарий к задаче.</p>
           </div>
@@ -404,7 +435,9 @@ const submit = () => {
         </p>
       </section>
 
-      <footer class="col-span-full flex justify-end gap-2 border-t border-border bg-card px-5 py-4 sm:px-7">
+      <footer
+        class="col-span-full flex justify-end gap-2 border-t border-border bg-card px-5 py-4 sm:px-7"
+      >
         <UiButton type="button" variant="outline" @click="emit('close')">Отмена</UiButton>
         <UiButton type="submit">{{ card ? 'Сохранить' : 'Создать карточку' }}</UiButton>
       </footer>
