@@ -8,6 +8,7 @@ const props = defineProps<{
   card: BoardCard | null;
   columnId: string;
   open: boolean;
+  availableTags?: string[];
 }>();
 
 const emit = defineEmits<{
@@ -31,23 +32,28 @@ const availableMembers = computed(() => {
     ...members.map((member) => ({ email: member.email, role: member.role })),
   ];
   const seen = new Set<string>();
-  return candidates.filter((member) => {
-    const email = member.email.trim().toLocaleLowerCase('en-US');
-    if (!email || seen.has(email)) return false;
-    seen.add(email);
-    return true;
-  }).map((member) => ({
-    ...member,
-    label: member.email.trim().toLocaleLowerCase('en-US') === ownerEmail
-      ? 'Владелец'
-      : String(member.role),
-  }));
+  return candidates
+    .filter((member) => {
+      const email = member.email.trim().toLocaleLowerCase('en-US');
+      if (!email || seen.has(email)) return false;
+      seen.add(email);
+      return true;
+    })
+    .map((member) => ({
+      ...member,
+      label:
+        member.email.trim().toLocaleLowerCase('en-US') === ownerEmail
+          ? 'Владелец'
+          : String(member.role),
+    }));
 });
 
 const title = ref('');
 const description = ref('');
 const members = ref<string[]>([]);
-const tagsText = ref('');
+const tags = ref<string[]>([]);
+const tagSearch = ref('');
+const tagMenuOpen = ref(false);
 const comments = ref<BoardComment[]>([]);
 const commentDraft = ref('');
 
@@ -58,23 +64,32 @@ watch(
     title.value = props.card?.title ?? '';
     description.value = props.card?.description ?? '';
     members.value = [...(props.card?.members ?? [])];
-    tagsText.value = (props.card?.tags ?? []).join(', ');
+    tags.value = [...(props.card?.tags ?? [])];
+    tagSearch.value = '';
+    tagMenuOpen.value = false;
     comments.value = [...(props.card?.comments ?? [])];
     commentDraft.value = '';
   },
   { immediate: true },
 );
 
-const splitList = (value: string) => [
-  ...new Set(
-    value
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean),
-  ),
-];
-
-const tags = computed(() => splitList(tagsText.value));
+const tagOptions = computed(() => {
+  const query = tagSearch.value.trim().toLocaleLowerCase('ru');
+  return [...new Set(props.availableTags ?? [])]
+    .filter((tag) => !tags.value.includes(tag))
+    .filter((tag) => !query || tag.toLocaleLowerCase('ru').includes(query))
+    .sort((a, b) => a.localeCompare(b, 'ru'));
+});
+const canCreateTag = computed(() => {
+  const value = tagSearch.value.trim();
+  return Boolean(
+    value &&
+      !tags.value.some((tag) => tag.toLocaleLowerCase('ru') === value.toLocaleLowerCase('ru')) &&
+      !(props.availableTags ?? []).some(
+        (tag) => tag.toLocaleLowerCase('ru') === value.toLocaleLowerCase('ru'),
+      ),
+  );
+});
 const selectedMembersLabel = computed(() =>
   members.value.length ? `Выбрано: ${members.value.length}` : 'Выберите участников',
 );
@@ -87,6 +102,16 @@ const formatDate = (value?: string) => {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(date);
+};
+
+const addTag = (tag: string) => {
+  const cleanTag = tag.trim();
+  if (!cleanTag || tags.value.some((item) => item.toLocaleLowerCase('ru') === cleanTag.toLocaleLowerCase('ru'))) {
+    return;
+  }
+  tags.value.push(cleanTag);
+  tagSearch.value = '';
+  tagMenuOpen.value = false;
 };
 
 const addComment = () => {
@@ -126,27 +151,17 @@ const submit = () => {
     @click.self="emit('close')"
   >
     <form
-      class="my-auto grid max-h-[92vh] w-full max-w-5xl grid-cols-1 overflow-hidden rounded-xl border border-border bg-card shadow-2xl lg:grid-cols-2"
+      class="my-auto grid max-h-[92vh] w-full max-w-5xl grid-cols-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden rounded-xl border border-border bg-card shadow-2xl lg:grid-cols-2"
       @submit.prevent="submit"
     >
-      <section class="overflow-y-auto p-5 sm:p-7" aria-label="Данные задачи">
-        <div class="mb-6 flex items-start justify-between gap-4">
-          <div>
-            <p class="mb-1 text-xs font-medium uppercase tracking-wide text-primary">
-              {{ card ? 'Карточка задачи' : 'Новая задача' }}
-            </p>
-            <h2 class="text-xl font-semibold">
-              {{ card ? 'Редактирование карточки' : 'Новая карточка' }}
-            </h2>
-          </div>
-          <button
-            type="button"
-            class="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
-            aria-label="Закрыть"
-            @click="emit('close')"
-          >
-            <Icon name="lucide:x" size="18" />
-          </button>
+      <section class="min-h-0 overflow-y-auto p-5 sm:p-7" aria-label="Данные задачи">
+        <div class="mb-6">
+          <p class="mb-1 text-xs font-medium uppercase tracking-wide text-primary">
+            {{ card ? 'Карточка задачи' : 'Новая задача' }}
+          </p>
+          <h2 class="text-xl font-semibold">
+            {{ card ? 'Редактирование карточки' : 'Новая карточка' }}
+          </h2>
         </div>
 
         <label class="mb-2 block text-sm font-medium" for="card-title">Название</label>
@@ -176,10 +191,14 @@ const submit = () => {
           </h3>
           <details class="group relative">
             <summary
-              class="flex h-10 cursor-pointer list-none items-center justify-between rounded-md border border-input bg-background px-3 text-sm outline-none hover:border-primary focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden"
+              class="flex h-10 cursor-pointer list-none items-center justify-between rounded-md border border-input bg-background px-3 text-sm outline-none hover:border-primary focus-visible:ring-2 focus-visible:ring-primary"
             >
               <span>{{ selectedMembersLabel }}</span>
-              <Icon name="lucide:chevron-down" size="16" class="text-muted-foreground transition group-open:rotate-180" />
+              <Icon
+                name="lucide:chevron-down"
+                size="16"
+                class="text-muted-foreground transition group-open:rotate-180"
+              />
             </summary>
             <div class="mt-2 max-h-52 overflow-y-auto rounded-md border border-border bg-background p-2 shadow-lg">
               <label
@@ -205,9 +224,18 @@ const submit = () => {
             <span
               v-for="member in members"
               :key="member"
-              class="rounded-full bg-primary/15 px-2.5 py-1 text-xs text-primary"
-              >{{ member }}</span
+              class="inline-flex max-w-full items-center gap-1 rounded-full bg-primary/15 py-1 pl-2.5 pr-1 text-xs text-primary"
             >
+              <span class="truncate">{{ member }}</span>
+              <button
+                type="button"
+                class="grid size-5 shrink-0 place-items-center rounded-full hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                :aria-label="`Удалить участника ${member}`"
+                @click="members = members.filter((item) => item !== member)"
+              >
+                <Icon name="lucide:x" size="13" />
+              </button>
+            </span>
           </div>
         </section>
 
@@ -215,18 +243,80 @@ const submit = () => {
           <h3 id="card-tags-heading" class="mb-2 flex items-center gap-2 text-sm font-medium">
             <Icon name="lucide:tag" size="16" /> Метки
           </h3>
-          <input
-            v-model="tagsText"
-            class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-primary"
-            placeholder="Метки через запятую"
-          />
+          <div class="relative">
+            <div class="flex gap-2">
+              <input
+                v-model="tagSearch"
+                class="h-10 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-primary"
+                placeholder="Найти или создать метку"
+                role="combobox"
+                aria-label="Найти или создать метку"
+                :aria-expanded="tagMenuOpen"
+                aria-controls="card-tag-options"
+                @focus="tagMenuOpen = true"
+                @keydown.enter.prevent="canCreateTag ? addTag(tagSearch) : tagOptions[0] && addTag(tagOptions[0])"
+                @keydown.esc="tagMenuOpen = false"
+              />
+              <button
+                type="button"
+                class="grid size-10 shrink-0 place-items-center rounded-md border border-input bg-background text-muted-foreground hover:text-foreground"
+                :aria-label="tagMenuOpen ? 'Скрыть метки' : 'Показать метки'"
+                @click="tagMenuOpen = !tagMenuOpen"
+              >
+                <Icon name="lucide:chevron-down" size="16" />
+              </button>
+            </div>
+            <div
+              v-if="tagMenuOpen"
+              id="card-tag-options"
+              class="absolute z-20 mt-2 max-h-48 w-full overflow-y-auto rounded-md border border-border bg-background p-1 shadow-lg"
+              role="listbox"
+              aria-label="Доступные метки"
+            >
+              <button
+                v-for="tag in tagOptions"
+                :key="tag"
+                type="button"
+                class="flex w-full items-center justify-between rounded px-3 py-2 text-left text-sm hover:bg-secondary"
+                role="option"
+                @click="addTag(tag)"
+              >
+                <span>{{ tag }}</span>
+                <Icon name="lucide:plus" size="15" class="text-muted-foreground" />
+              </button>
+              <button
+                v-if="canCreateTag"
+                type="button"
+                class="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-primary hover:bg-secondary"
+                @click="addTag(tagSearch)"
+              >
+                <Icon name="lucide:plus" size="15" />
+                Добавить новую метку «{{ tagSearch.trim() }}»
+              </button>
+              <p
+                v-if="!tagOptions.length && !canCreateTag"
+                class="px-3 py-2 text-sm text-muted-foreground"
+              >
+                {{ availableTags?.length ? 'Все метки уже выбраны.' : 'Введите название новой метки.' }}
+              </p>
+            </div>
+          </div>
           <div v-if="tags.length" class="mt-2 flex flex-wrap gap-2">
             <span
               v-for="tag in tags"
               :key="tag"
-              class="rounded-md border border-border bg-secondary px-2.5 py-1 text-xs"
-              >{{ tag }}</span
+              class="inline-flex items-center gap-1 rounded-full border border-border bg-secondary py-1 pl-2.5 pr-1 text-xs"
             >
+              {{ tag }}
+              <button
+                type="button"
+                class="grid size-5 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                :aria-label="`Удалить метку ${tag}`"
+                @click="tags = tags.filter((item) => item !== tag)"
+              >
+                <Icon name="lucide:x" size="13" />
+              </button>
+            </span>
           </div>
         </section>
 
@@ -240,11 +330,6 @@ const submit = () => {
             <p class="mt-1">{{ formatDate(card?.movedAt) }}</p>
           </div>
         </div>
-
-        <div class="mt-6 flex justify-end gap-2 border-t border-border pt-5">
-          <UiButton type="button" variant="outline" @click="emit('close')">Отмена</UiButton>
-          <UiButton type="submit">{{ card ? 'Сохранить' : 'Создать карточку' }}</UiButton>
-        </div>
       </section>
 
       <section
@@ -255,9 +340,19 @@ const submit = () => {
           <h3 id="card-comments-heading" class="flex items-center gap-2 text-sm font-semibold">
             <Icon name="lucide:messages-square" size="17" /> Комментарии
           </h3>
-          <span class="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground">
-            {{ comments.length }}
-          </span>
+          <div class="flex items-center gap-2">
+            <span class="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground">
+              {{ comments.length }}
+            </span>
+            <button
+              type="button"
+              class="grid size-8 place-items-center rounded-md text-muted-foreground transition hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              aria-label="Закрыть карточку"
+              @click="emit('close')"
+            >
+              <Icon name="lucide:x" size="18" />
+            </button>
+          </div>
         </div>
 
         <div v-if="comments.length" class="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
@@ -275,7 +370,10 @@ const submit = () => {
             <p class="whitespace-pre-wrap text-sm">{{ comment.body }}</p>
           </article>
         </div>
-        <div v-else class="grid flex-1 place-items-center rounded-lg border border-dashed border-border px-4 py-8 text-center">
+        <div
+          v-else
+          class="grid flex-1 place-items-center rounded-lg border border-dashed border-border px-4 py-8 text-center"
+        >
           <div>
             <Icon name="lucide:messages-square" size="25" class="mx-auto mb-2 text-muted-foreground" />
             <p class="text-sm font-medium">Комментариев пока нет</p>
@@ -305,6 +403,11 @@ const submit = () => {
           Новый комментарий сохранится вместе с карточкой. Ctrl + Enter — отправить.
         </p>
       </section>
+
+      <footer class="col-span-full flex justify-end gap-2 border-t border-border bg-card px-5 py-4 sm:px-7">
+        <UiButton type="button" variant="outline" @click="emit('close')">Отмена</UiButton>
+        <UiButton type="submit">{{ card ? 'Сохранить' : 'Создать карточку' }}</UiButton>
+      </footer>
     </form>
   </div>
 </template>
