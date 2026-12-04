@@ -54,7 +54,11 @@ const { columns, moveCard, addCard, updateCard, deleteCard, renameBoard } = useB
   boardIdRef,
   panelsRef,
 );
-const { can: canRenameBoard } = useWorkspacePermissions(undefined);
+
+const workspaceForPermissions = computed(() =>
+  workspaces.value.find((workspace) => workspace.slug === workspaceSlug.value),
+);
+const { can: canRenameBoard } = useWorkspacePermissions(workspaceForPermissions);
 
 const search = ref('');
 const isCardDialogOpen = ref(false);
