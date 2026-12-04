@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useWorkspaces } from '~/composables/workspace/useWorkspaces';
 import {
   useWorkspacePermissions,
   workspaceMemberList,
 } from '~/composables/workspace/useWorkspacePermissions';
+import { useWorkspaces } from '~/composables/workspace/useWorkspaces';
+import { PermissionTypes } from '~/types/permission.types.ts';
 import { WorkspaceRole } from '~/types/workspace.types.ts';
 
 definePageMeta({ middleware: ['auth', 'workspace'] });
@@ -23,7 +24,7 @@ const roles = [
   { value: WorkspaceRole.VIEWER, label: 'Наблюдатель — только просмотр' },
 ];
 const saveMember = async () => {
-  if (!workspace.value?.$id || !can('manage_members')) {
+  if (!workspace.value?.$id || !can(PermissionTypes.ManageMembers)) {
     return;
   }
   try {
@@ -35,7 +36,7 @@ const saveMember = async () => {
   }
 };
 const removeMember = async (email: string) => {
-  if (!workspace.value?.$id || !can('manage_members')) {
+  if (!workspace.value?.$id || !can(PermissionTypes.ManageMembers)) {
     return;
   }
   try {
@@ -62,7 +63,7 @@ const removeMember = async (email: string) => {
       </header>
 
       <section
-        v-if="can('manage_members')"
+        v-if="can(PermissionTypes.ManageMembers)"
         class="mb-6 rounded-xl border border-border bg-card p-5"
       >
         <h2 class="mb-4 font-semibold">Добавить участника</h2>
@@ -115,7 +116,7 @@ const removeMember = async (email: string) => {
             <div class="flex items-center gap-3">
               <span class="rounded-full bg-secondary px-3 py-1 text-xs">{{ member.role }}</span>
               <button
-                v-if="can('manage_members')"
+                v-if="can(PermissionTypes.ManageMembers)"
                 type="button"
                 class="text-xs text-red-400 hover:underline"
                 @click="removeMember(member.email)"

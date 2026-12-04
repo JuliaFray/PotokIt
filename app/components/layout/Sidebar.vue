@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import Menu from '~/components/layout/Menu.vue';
 import { logout } from '~/composables/auth/useAuth.ts';
 
 const router = useRouter();

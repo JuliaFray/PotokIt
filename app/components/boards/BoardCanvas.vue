@@ -2,8 +2,10 @@
 import { computed } from 'vue';
 import { useBoard } from '~/composables/board/useBoard.ts';
 import { useBoardCard } from '~/composables/card/useBoardCard.ts';
+import { useWorkspacePermissions } from '~/composables/workspace/useWorkspacePermissions.ts';
 import { useWorkspaces } from '~/composables/workspace/useWorkspaces.ts';
 import type { BoardCard, BoardCardInput } from '~/types/board.types.ts';
+import { PermissionTypes } from '~/types/permission.types.ts';
 import CardDialog from './CardDialog.vue';
 import Column from './Column.vue';
 
@@ -81,6 +83,8 @@ const saveBoardTitle = () => {
   }
   isRenamingBoard.value = false;
 };
+
+const { can: canRenameBoard } = useWorkspacePermissions(undefined);
 </script>
 
 <template>
@@ -105,7 +109,7 @@ const saveBoardTitle = () => {
             >
               <Icon name="lucide:layout-dashboard" size="22" aria-hidden="true" />
             </div>
-            <div class="min-w-0">
+            <div v-if="canRenameBoard(PermissionTypes.EditBoard)" class="min-w-0">
               <input
                 v-if="isRenamingBoard"
                 v-model="boardTitle"
@@ -128,6 +132,9 @@ const saveBoardTitle = () => {
                 <Icon name="lucide:pencil" size="15" class="shrink-0 text-muted-foreground" />
               </button>
               <p class="mt-0.5 text-sm text-muted-foreground">{{ boardCardCount }} карточек</p>
+            </div>
+            <div v-else>
+              <h3 class="text-xl font-bold">{{ boardRef?.name }}</h3>
             </div>
           </div>
 

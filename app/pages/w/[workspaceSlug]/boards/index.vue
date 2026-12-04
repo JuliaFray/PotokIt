@@ -7,6 +7,7 @@ import { useBoard } from '~/composables/board/useBoard.ts';
 import { useWorkspacePermissions } from '~/composables/workspace/useWorkspacePermissions.ts';
 import { useWorkspaces } from '~/composables/workspace/useWorkspaces.ts';
 import type { CreateBoardInput } from '~/types/board.types.ts';
+import { PermissionTypes } from '~/types/permission.types.ts';
 
 definePageMeta({ middleware: ['auth', 'workspace'] });
 
@@ -64,7 +65,7 @@ const saveWorkspaceName = async (name: string) => {
 };
 
 const removeBoard = async (board: Board) => {
-  if (!can('delete_board')) {
+  if (!can(PermissionTypes.DeleteBoard)) {
     return;
   }
   if (!window.confirm(`Удалить доску «${board.name}»? Это действие нельзя отменить.`)) {
@@ -88,7 +89,7 @@ const removeBoard = async (board: Board) => {
           <p class="mb-2 flex items-center gap-2 text-sm font-medium text-primary">
             Рабочее пространство · {{ workspaceRef?.name }}
             <button
-              v-if="can('edit_workspace')"
+              v-if="can(PermissionTypes.EditWorkSpace)"
               type="button"
               class="rounded p-1 text-muted-foreground transition hover:bg-secondary hover:text-foreground"
               :aria-label="`Изменить название пространства ${workspaceRef?.name}`"
@@ -160,7 +161,7 @@ const removeBoard = async (board: Board) => {
           :key="board.$id"
           :board="board"
           :workspace-slug="workspaceSlug"
-          :can-delete="can('delete_board')"
+          :can-delete="can(PermissionTypes.DeleteBoard)"
           @delete="removeBoard"
         />
       </section>

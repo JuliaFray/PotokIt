@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useWorkspaces } from '~/composables/workspace/useWorkspaces';
 import { useWorkspacePermissions } from '~/composables/workspace/useWorkspacePermissions';
+import { useWorkspaces } from '~/composables/workspace/useWorkspaces';
+import { PermissionTypes } from '~/types/permission.types.ts';
 import type { Workspace } from '~/types/workspace.types.ts';
 import WorkspaceForm from './WorkspaceForm.vue';
 
@@ -18,7 +19,7 @@ const filteredWorkspaces = computed(() => {
     ? workspaces.value.filter((item) => item.name.toLocaleLowerCase('ru').includes(query))
     : workspaces.value;
 });
-const canManage = (workspace: Workspace) => workspace.userOwner === authStore.user.$id;
+const canManage = (workspace: Workspace) => workspace.userOwner === authStore.user.email;
 const openCreate = () => {
   activeWorkspace.value = null;
   error.value = '';
@@ -75,7 +76,7 @@ const removeWorkspace = async (workspace: Workspace) => {
           </p>
         </div>
         <UiButton
-          v-if="canCreateWorkspace('create_workspace')"
+          v-if="canCreateWorkspace(PermissionTypes.CreateWorkSpace)"
           class="shrink-0"
           @click="openCreate"
         >
@@ -157,7 +158,7 @@ const removeWorkspace = async (workspace: Workspace) => {
           }}
         </p>
         <UiButton
-          v-if="!search && canCreateWorkspace('create_workspace')"
+          v-if="!search && canCreateWorkspace(PermissionTypes.CreateWorkSpace)"
           class="mt-5"
           @click="openCreate"
           >Создать пространство</UiButton
