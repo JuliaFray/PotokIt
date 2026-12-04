@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import type { Board } from '~/types/workspace.types.ts';
 import dayjs from 'dayjs';
-import relativeTime from 'dayjs/plugin/relativeTime';
 import locale_ru from 'dayjs/locale/ru';
+import relativeTime from 'dayjs/plugin/relativeTime';
+import type { Board } from '~/types/workspace.types.ts';
 
 dayjs.locale(locale_ru);
 dayjs.extend(relativeTime);

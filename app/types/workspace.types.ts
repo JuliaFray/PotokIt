@@ -42,11 +42,4 @@ export interface Board {
   color: BoardColor;
   cardsCount?: number;
   $updatedAt?: string;
-  // columns: BoardColumn[];
-}
-
-export interface BoardPanel {
-  $id?: string;
-  board: string;
-  columns: BoardColumn[];
 }

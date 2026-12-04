@@ -20,8 +20,12 @@ type StoredCard = Omit<BoardCard, 'members' | 'tags' | 'comments'> & {
 };
 
 function parseStoredArray<T>(value: unknown): T[] {
-  if (Array.isArray(value)) return value as T[];
-  if (typeof value !== 'string' || !value) return [];
+  if (Array.isArray(value)) {
+    return value as T[];
+  }
+  if (typeof value !== 'string' || !value) {
+    return [];
+  }
   try {
     const parsed: unknown = JSON.parse(value);
     return Array.isArray(parsed) ? (parsed as T[]) : [];
@@ -61,7 +65,9 @@ export function useBoardCard(boardId: Ref<string>, panels: Ref<BoardPanel[]>) {
   const cardQuery = useQuery({
     queryKey: cardQueryKey,
     queryFn: () => {
-      if (!boardId.value) throw new Error('Доска не выбрана.');
+      if (!boardId.value) {
+        throw new Error('Доска не выбрана.');
+      }
       return DB.listDocuments(DB_ID, COLLECTION_CARD_ID, [Query.equal('board', boardId.value)]);
     },
     enabled: computed(() => Boolean(boardId.value)),
@@ -71,7 +77,7 @@ export function useBoardCard(boardId: Ref<string>, panels: Ref<BoardPanel[]>) {
 
   const refreshCards = () => queryClient.invalidateQueries({ queryKey: cardQueryKey.value });
   const createCardMutation = useMutation({
-    mutationFn: (input: { card: BoardCardInput; column: BoardColumn; panelId: string }) =>
+    mutationFn: (input: { card: BoardCardInput; column: BoardColumnDefinition; panelId: string }) =>
       DB.createDocument(DB_ID, COLLECTION_CARD_ID, ID.unique(), {
         ...serializeCardInput(input.card),
         position: input.column.position,
@@ -88,7 +94,7 @@ export function useBoardCard(boardId: Ref<string>, panels: Ref<BoardPanel[]>) {
     onSuccess: refreshCards,
   });
   const moveCardMutation = useMutation({
-    mutationFn: (input: { cardId: string; column: BoardColumn; panelId: string }) =>
+    mutationFn: (input: { cardId: string; column: BoardColumnDefinition; panelId: string }) =>
       DB.updateDocument(DB_ID, COLLECTION_CARD_ID, input.cardId, {
         position: input.column.position,
         columnId: input.column.id,
@@ -102,9 +108,15 @@ export function useBoardCard(boardId: Ref<string>, panels: Ref<BoardPanel[]>) {
     onSuccess: refreshCards,
   });
 
-  watch(cardQuery.data, (items) => {
-    if (items) cards.value = items;
-  }, { immediate: true });
+  watch(
+    cardQuery.data,
+    (items) => {
+      if (items) {
+        cards.value = items;
+      }
+    },
+    { immediate: true },
+  );
 
   const columns = computed<BoardColumn[]>(() =>
     panels.value.flatMap((panel) =>
@@ -122,35 +134,61 @@ export function useBoardCard(boardId: Ref<string>, panels: Ref<BoardPanel[]>) {
       .find((panel) => panel.id === targetPanelId)
       ?.columns.find((column) => column.id === targetColumnId);
     const card = cards.value.find((item) => item.$id === cardId);
-    if (!target || !card) return;
-    if (card.columnId === target.id && card.panelId === targetPanelId) return;
+    if (!target || !card) {
+      return;
+    }
+    if (card.columnId === target.id && card.panelId === targetPanelId) {
+      return;
+    }
     await moveCardMutation.mutateAsync({ cardId, column: target, panelId: targetPanelId });
   };
 
   const addCard = async (columnId: string, input: BoardCardInput, panelId = DEFAULT_PANEL_ID) => {
-    const column = panels.value.find((panel) => panel.id === panelId)?.columns.find((item) => item.id === columnId);
+    const column = panels.value
+      .find((panel) => panel.id === panelId)
+      ?.columns.find((item) => item.id === columnId);
     const title = input.title.trim();
-    if (!column || !title || !boardId.value) return;
+    if (!column || !title || !boardId.value) {
+      return;
+    }
     await createCardMutation.mutateAsync({ column, panelId, card: { ...input, title } });
   };
 
   const updateCard = async (cardId: string, input: BoardCardInput) => {
     const title = input.title.trim();
-    if (!cardId || !title) return;
+    if (!cardId || !title) {
+      return;
+    }
     await updateCardMutation.mutateAsync({ cardId, card: { ...input, title } });
   };
 
   const deleteCard = async (cardId: string, columnId: string) => {
-    if (!columns.value.some((column) => column.id === columnId && column.cards.some((card) => card.$id === cardId))) return;
+    if (
+      !columns.value.some(
+        (column) => column.id === columnId && column.cards.some((card) => card.$id === cardId),
+      )
+    ) {
+      return;
+    }
     await deleteCardMutation.mutateAsync(cardId);
   };
 
   const renameBoard = async (title: string) => {
     const cleanTitle = title.trim();
-    if (!cleanTitle || !boardId.value) return;
+    if (!cleanTitle || !boardId.value) {
+      return;
+    }
     await DB.updateDocument(DB_ID, COLLECTION_BOARD_ID, boardId.value, { name: cleanTitle });
     await queryClient.invalidateQueries({ queryKey: ['board'] });
   };
 
-  return { columns, boardTitle: computed(() => `Доска ${boardId.value}`), moveCard, addCard, updateCard, deleteCard, renameBoard };
+  return {
+    columns,
+    boardTitle: computed(() => `Доска ${boardId.value}`),
+    moveCard,
+    addCard,
+    updateCard,
+    deleteCard,
+    renameBoard,
+  };
 }

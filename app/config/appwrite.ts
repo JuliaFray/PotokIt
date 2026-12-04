@@ -1,5 +1,6 @@
-import { Account, Client, Databases, Storage, TablesDB } from 'appwrite';
+import { Account, Client, Databases } from 'appwrite';
 import { APP_WRITE_ID, APP_WRITE_URL } from '../../app.constants';
+
 export const client = new Client();
 
 client.setEndpoint(APP_WRITE_URL).setProject(APP_WRITE_ID);

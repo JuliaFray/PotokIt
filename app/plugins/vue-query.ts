@@ -1,6 +1,6 @@
 import type { DehydratedState, VueQueryPluginOptions } from '@tanstack/vue-query';
-import { QueryClient, VueQueryPlugin, dehydrate, hydrate } from '@tanstack/vue-query';
-import type {Nullable} from '../types/general.types';
+import { dehydrate, hydrate, QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
+import type { Nullable } from '../types/general.types';
 
 export default defineNuxtPlugin((nuxt) => {
   const vueQueryState = useState<Nullable<DehydratedState>>('vue-query');

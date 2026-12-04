@@ -7,7 +7,9 @@ export function useAppearance() {
   const theme = useState<AppearanceTheme>('appearance-theme', () => 'light');
 
   const applyTheme = (value: AppearanceTheme) => {
-    if (!import.meta.client) return;
+    if (!import.meta.client) {
+      return;
+    }
     document.documentElement.classList.toggle('dark', value === 'dark');
     document.documentElement.style.colorScheme = value;
     localStorage.setItem(THEME_STORAGE_KEY, value);

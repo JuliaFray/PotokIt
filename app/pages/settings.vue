@@ -18,13 +18,19 @@ useHead({ title: 'Общие настройки' });
       </header>
 
       <div class="grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <nav class="grid h-fit gap-1 rounded-xl border border-border bg-card p-2" aria-label="Общие настройки">
+        <nav
+          class="grid h-fit gap-1 rounded-xl border border-border bg-card p-2"
+          aria-label="Общие настройки"
+        >
           <NuxtLink
             v-for="tab in tabs"
             :key="tab.to"
             :to="tab.to"
             class="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-            :class="{ 'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary': route.path === tab.to }"
+            :class="{
+              'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary':
+                route.path === tab.to,
+            }"
             :aria-current="route.path === tab.to ? 'page' : undefined"
           >
             <Icon :name="tab.icon" size="17" aria-hidden="true" />

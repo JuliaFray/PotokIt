@@ -1,6 +1,4 @@
-<script lang="ts" setup>
-import Sidebar from '../components/layout/Sidebar.vue'
-</script>
+<script lang="ts" setup></script>
 
 <template>
   <div class="grid min-h-screen place-items-center bg-background px-6">

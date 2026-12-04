@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
-import type { BoardCard, BoardCardInput, BoardComment } from '~/types/board.types.ts';
 import { workspaceMemberList } from '~/composables/workspace/useWorkspacePermissions.ts';
 import { useWorkspaces } from '~/composables/workspace/useWorkspaces.ts';
+import type { BoardCard, BoardCardInput, BoardComment } from '~/types/board.types.ts';
 
 const props = defineProps<{
   card: BoardCard | null;

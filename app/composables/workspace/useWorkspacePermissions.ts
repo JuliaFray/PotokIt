@@ -1,4 +1,4 @@
-import { computed, toValue, type MaybeRefOrGetter } from 'vue';
+import { computed, type MaybeRefOrGetter, toValue } from 'vue';
 import { PermissionTypes } from '~/types/permission.types.ts';
 import type { Workspace, WorkspaceMember } from '~/types/workspace.types.ts';
 import { WorkspaceRole } from '~/types/workspace.types.ts';

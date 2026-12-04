@@ -1,8 +1,8 @@
 <script lang="ts" setup>
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { account, ID } from '~/config/appwrite';
 import { useLoadingStore } from '../stores/loading.store';
-import { useRouter } from 'vue-router';
-import { ref } from 'vue';
 
 useHead({ title: 'Регистрация | PotokIt' });
 

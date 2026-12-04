@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import { Query } from 'appwrite';
-import { DB, ID } from '~/config/appwrite.ts';
 import { effectiveWorkspaceRole } from '~/composables/workspace/useWorkspacePermissions.ts';
+import { DB, ID } from '~/config/appwrite.ts';
 import { type Workspace, WorkspaceRole } from '~/types/workspace.types.ts';
 import { COLLECTION_WORKSPACE_ID, DB_ID } from '~~/app.constants.ts';
 
@@ -47,13 +47,17 @@ export const useWorkspaces = () => {
   });
 
   const persist = () => {
-    if (import.meta.client) localStorage.setItem(STORAGE_KEY, JSON.stringify(workspaces.value));
+    if (import.meta.client) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(workspaces.value));
+    }
   };
 
   watch(
     workspaceQuery.data,
     (items) => {
-      if (!items) return;
+      if (!items) {
+        return;
+      }
       workspaces.value = items;
       hydrated.value = true;
     },
@@ -96,7 +100,9 @@ export const useWorkspaces = () => {
   const updateWorkspace = async (name: string, id?: string) => {
     const workspace = requireOwner(id);
     const cleanName = name.trim();
-    if (!cleanName) throw new Error('Укажите название рабочего пространства.');
+    if (!cleanName) {
+      throw new Error('Укажите название рабочего пространства.');
+    }
     const updated = { ...workspace, name: cleanName };
     await updateWorkspaceMutation.mutateAsync(updated);
     workspaces.value = workspaces.value.map((item) => (item.$id === id ? updated : item));
@@ -135,7 +141,9 @@ export const useWorkspaces = () => {
 
   const deleteWorkspace = async (id?: string) => {
     const workspace = requireOwner(id);
-    if (!workspace.$id) return false;
+    if (!workspace.$id) {
+      return false;
+    }
     await deleteWorkspaceMutation.mutateAsync(workspace.$id);
     workspaces.value = workspaces.value.filter((item) => item.$id !== workspace.$id);
     persist();

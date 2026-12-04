@@ -1,9 +1,9 @@
 <script lang="ts" setup>
+import { computed, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { account } from '~/config/appwrite';
 import { useAuthStore } from '../stores/auth.store';
 import { useLoadingStore } from '../stores/loading.store';
-import { useRouter, useRoute } from 'vue-router';
-import { computed, ref } from 'vue';
 
 useHead({ title: 'Вход | PotokIt' });
 

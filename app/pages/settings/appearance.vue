@@ -19,14 +19,24 @@ useHead({ title: 'Оформление — общие настройки' });
         :aria-pressed="theme === 'light'"
         @click="setTheme('light')"
       >
-        <span class="grid size-12 place-items-center rounded-lg border border-border bg-white text-amber-500 shadow-sm">
+        <span
+          class="grid size-12 place-items-center rounded-lg border border-border bg-white text-amber-500 shadow-sm"
+        >
           <Icon name="lucide:sun" size="22" aria-hidden="true" />
         </span>
         <span>
           <strong class="block text-sm">Светлая</strong>
-          <span class="mt-1 block text-xs text-muted-foreground">Светлый фон и контрастный текст</span>
+          <span class="mt-1 block text-xs text-muted-foreground"
+            >Светлый фон и контрастный текст</span
+          >
         </span>
-        <Icon v-if="theme === 'light'" name="lucide:circle-check" size="18" class="ml-auto text-primary" aria-hidden="true" />
+        <Icon
+          v-if="theme === 'light'"
+          name="lucide:circle-check"
+          size="18"
+          class="ml-auto text-primary"
+          aria-hidden="true"
+        />
       </button>
       <button
         type="button"
@@ -35,14 +45,24 @@ useHead({ title: 'Оформление — общие настройки' });
         :aria-pressed="theme === 'dark'"
         @click="setTheme('dark')"
       >
-        <span class="grid size-12 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-indigo-300 shadow-sm">
+        <span
+          class="grid size-12 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-indigo-300 shadow-sm"
+        >
           <Icon name="lucide:moon" size="22" aria-hidden="true" />
         </span>
         <span>
           <strong class="block text-sm">Тёмная</strong>
-          <span class="mt-1 block text-xs text-muted-foreground">Тёмный фон с мягкими акцентами</span>
+          <span class="mt-1 block text-xs text-muted-foreground"
+            >Тёмный фон с мягкими акцентами</span
+          >
         </span>
-        <Icon v-if="theme === 'dark'" name="lucide:circle-check" size="18" class="ml-auto text-primary" aria-hidden="true" />
+        <Icon
+          v-if="theme === 'dark'"
+          name="lucide:circle-check"
+          size="18"
+          class="ml-auto text-primary"
+          aria-hidden="true"
+        />
       </button>
     </fieldset>
   </div>
